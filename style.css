@@ -24,7 +24,7 @@
    then both figures glide together. The logo file itself is not edited. */
 .splash-logo-wrap{overflow:hidden;background:#fff;border-radius:3px}
 .splash-figure-cover{position:absolute;z-index:2;left:0;right:0;top:5%;height:55%;background:#fff;pointer-events:none}
-.splash-figure{position:absolute;z-index:3;inset:0;background-image:url("with-u-icon.jpg?v=4");background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+.splash-figure{position:absolute;z-index:3;inset:0;background-image:url("with-u-icon.jpg?v=5");background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
 .splash-figure-left{clip-path:inset(5% 50% 40% 0);animation:figures-come-left 1.05s cubic-bezier(.18,.78,.24,1) .15s both}
 .splash-figure-right{clip-path:inset(5% 0 40% 50%);animation:figures-come-right 1.05s cubic-bezier(.18,.78,.24,1) .15s both}
 .splash-logo{animation:logo-base-arrive .7s ease both}
@@ -40,3 +40,15 @@
 @keyframes figures-come-left{0%{transform:translateX(-30px);opacity:.35}65%{opacity:1}100%{transform:translateX(13px);opacity:1}}
 @keyframes figures-come-right{0%{transform:translateX(30px);opacity:.35}65%{opacity:1}100%{transform:translateX(-13px);opacity:1}}
 @media(max-width:560px){.splash-logo-wrap{width:min(88vw,340px);max-width:340px}.splash-screen{gap:15px}}
+
+
+/* v5 opening: show the joining animation first, then reveal the complete original logo */
+.splash-logo{opacity:0;animation:logo-base-arrive .42s ease 1.02s both!important}
+.splash-logo-wrap{width:min(94vw,430px);max-width:430px}
+.splash-screen{gap:13px}
+.splash-tagline{font-size:clamp(10px,2.8vw,12px);letter-spacing:2px}
+@media(max-width:560px){
+  .splash-logo-wrap{width:min(96vw,440px);max-width:440px}
+  .splash-screen{gap:12px;padding:0 2vw}
+  .splash-tagline{font-size:10px;letter-spacing:1.7px}
+}
