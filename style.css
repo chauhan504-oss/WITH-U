@@ -32,3 +32,11 @@
 @keyframes figures-come-right{0%{transform:translateX(19px);opacity:.35}65%{opacity:1}100%{transform:translateX(0);opacity:1}}
 @keyframes logo-base-arrive{0%{opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.splash-figure-left,.splash-figure-right{animation:none!important}}
+
+/* Larger splash logo and tighter joining motion, especially on phones */
+.splash-logo-wrap{width:min(82vw,320px);max-width:320px}
+.splash-figure-left{animation:figures-come-left 1.05s cubic-bezier(.18,.78,.24,1) .15s both}
+.splash-figure-right{animation:figures-come-right 1.05s cubic-bezier(.18,.78,.24,1) .15s both}
+@keyframes figures-come-left{0%{transform:translateX(-30px);opacity:.35}65%{opacity:1}100%{transform:translateX(13px);opacity:1}}
+@keyframes figures-come-right{0%{transform:translateX(30px);opacity:.35}65%{opacity:1}100%{transform:translateX(-13px);opacity:1}}
+@media(max-width:560px){.splash-logo-wrap{width:min(88vw,340px);max-width:340px}.splash-screen{gap:15px}}
