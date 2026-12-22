@@ -8,12 +8,13 @@ import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.
  * These values are public web-app identifiers, not private service-account keys.
  */
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_PROJECT_ID_HERE.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID_HERE",
-  storageBucket: "PASTE_PROJECT_ID_HERE.firebasestorage.app",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID_HERE",
-  appId: "PASTE_APP_ID_HERE"
+  apiKey: "AIzaSyB2xFTHpCu5XOUs4sgQBnjHqP1iLe7EW4",
+  authDomain: "with-u-cde23.firebaseapp.com",
+  projectId: "with-u-cde23",
+  storageBucket: "with-u-cde23.firebasestorage.app",
+  messagingSenderId: "855712804818",
+  appId: "1:855712804818:web:4000846a5b60c7cda9620b",
+  measurementId: "G-ZCXQ2CR4QZ"
 };
 const firebaseReady = Object.values(firebaseConfig).every(value => value && !value.includes("PASTE_"));
 let auth = null;
