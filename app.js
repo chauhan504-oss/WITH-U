@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendEmailVerification, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 /*
@@ -115,6 +115,26 @@ document.getElementById("signup-form").addEventListener("submit", async event =>
     setStatus("signup-status", friendlyAuthError(error));
   } finally {
     submit.disabled = false; submit.innerHTML = 'Create account <span>↗</span>';
+  }
+});
+
+document.getElementById("forgot-password").addEventListener("click", async () => {
+  const emailInput = document.querySelector('#login-form input[name="email"]');
+  const email = String(emailInput.value || "").trim().toLowerCase();
+  if (!email) {
+    setStatus("login-status", "Enter your email address first, then choose Forgot password.");
+    emailInput.focus();
+    return;
+  }
+  const button = document.getElementById("forgot-password");
+  button.disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    setStatus("login-status", "If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.", true);
+  } catch (error) {
+    setStatus("login-status", friendlyAuthError(error));
+  } finally {
+    button.disabled = false;
   }
 });
 
