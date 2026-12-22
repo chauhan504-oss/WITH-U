@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#160f2b"><meta name="description" content="WITH U — Meet, talk and connect.">
+  <title>WITH U — Never Alone. Always Connected.</title>
+  <link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="WITH U home">
+      <span class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52C24 44 9 35 9 21c0-8 6-13 13-13 5 0 9 3 10 8 2-5 6-8 11-8 7 0 13 5 13 13 0 14-16 24-24 31Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M19 39c12-2 20-11 25-23M22 31c5 0 10-3 14-8M27 43c1-9 6-17 15-23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 44c8 1 17-2 24-8" fill="none" stroke="#ffb4d8" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span>WITH <b>U</b><small>NEVER ALONE. ALWAYS CONNECTED.</small></span>
+    </a>
+    <div class="top-actions"><span class="online-dot">A new way to connect</span><button class="btn btn-ghost" data-action="login">Log in</button><button class="btn btn-primary" data-action="signup">Join WITH U <span>↗</span></button></div>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="spark">✦</span> MEET · TALK · CONNECT</div>
+        <h1>Your people.<br><span>Your kind of connection.</span></h1>
+        <p class="hero-lead">Whether it’s friendship, a travel companion or something meaningful — your next connection starts here.</p>
+        <div class="hero-actions"><button class="btn btn-primary btn-large" data-action="signup">Create your account <span>↗</span></button><button class="btn btn-soft btn-large" data-action="explore">Explore WITH U <span>↓</span></button></div>
+        <div class="trust-line"><span>♡</span> A welcoming space for genuine connections <i>•</i> 18+ only</div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="floating-note note-top"><span class="note-icon">✦</span><span><b>Real connections</b><small>Start with a hello</small></span></div>
+        <div class="match-visual">
+          <div class="portrait portrait-left"><div class="portrait-placeholder p-one">A</div><span class="photo-tag">YOU</span></div>
+          <div class="match-heart"><svg viewBox="0 0 64 64"><path d="M32 53S7 38 7 21C7 7 25 4 32 19 39 4 57 7 57 21 57 38 32 53 32 53Z" fill="currentColor"/><path d="M20 25c3-5 8-6 12-2" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg><span>WITH U</span></div>
+          <div class="portrait portrait-right"><div class="portrait-placeholder p-two">U</div><span class="photo-tag">YOUR PERSON</span></div>
+          <div class="match-caption"><span>✧</span> SOMETHING GOOD STARTS HERE <span>✧</span></div>
+        </div>
+        <div class="floating-note note-bottom"><span class="pulse-icon">♡</span><span><b>More than a match</b><small>Make it meaningful</small></span></div>
+      </div>
+    </section>
+    <section class="intent-section" id="discover">
+      <div class="section-heading"><div class="eyebrow">CONNECTION, YOUR WAY</div><h2>One place. Many possibilities.</h2><p>Choose what you’re open to. Your intentions can change as you do.</p></div>
+      <div class="intent-grid">
+        <article class="intent-card"><span class="intent-icon">☀</span><h3>Friendship</h3><p>Meet kind people and build genuine friendships.</p></article>
+        <article class="intent-card"><span class="intent-icon">♡</span><h3>Dating</h3><p>Discover chemistry, from casual dates to serious love.</p></article>
+        <article class="intent-card"><span class="intent-icon">✈</span><h3>Travel buddies</h3><p>Find someone to share new places and adventures.</p></article>
+        <article class="intent-card"><span class="intent-icon">✧</span><h3>Shared interests</h3><p>Connect through language, activities and passions.</p></article>
+      </div>
+    </section>
+    <section class="safety-strip"><div class="safety-symbol">⌑</div><div><b>Comfort and safety come first.</b><p>WITH U is designed for adults 18+. Verification, privacy controls, blocking and reporting are core parts of the product.</p></div><span class="safety-age">18+</span></section>
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark">♡</span><span>WITH <b>U</b><small>MEET · TALK · CONNECT</small></span></a><span>Made for meaningful connections.</span><span>© 2026 WITH U</span></footer>
+  </main>
+  <dialog id="signup-dialog" class="app-dialog"><form method="dialog" id="signup-form"><button class="dialog-close" aria-label="Close">×</button><div class="eyebrow">YOUR STORY STARTS HERE</div><h2>Create your WITH U account</h2><p class="dialog-intro">First, let’s set up your basic profile. You must be 18 or older.</p>
+    <label>Full name<input name="name" autocomplete="name" placeholder="Your name" required></label>
+    <div class="field-row"><label>Date of birth<input name="dob" type="date" required></label><label>Gender<select name="gender" required><option value="">Select</option><option>Woman</option><option>Man</option><option>Non-binary</option><option>Prefer not to say</option></select></label></div>
+    <label>Country<input name="country" autocomplete="country-name" placeholder="Country" required></label>
+    <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <div class="form-note">Account creation, secure sign-in and profile publishing will be enabled after the authentication and database services are connected. Your information is not submitted by this preview form.</div>
+    <button class="btn btn-primary btn-large full" type="submit">Save profile details <span>↗</span></button>
+  </form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body></html>
