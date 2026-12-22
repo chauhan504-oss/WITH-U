@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendEmailVerification, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 /*
  * IMPORTANT: Add your Firebase Web App config below.
@@ -28,6 +28,11 @@ if (firebaseReady) {
 const signupDialog = document.getElementById("signup-dialog");
 const loginDialog = document.getElementById("login-dialog");
 const toast = document.getElementById("toast");
+const main = document.querySelector("main");
+const topActions = document.querySelector(".top-actions");
+const originalMain = main.innerHTML;
+const originalTopActions = topActions.innerHTML;
+const footer = document.querySelector("footer");
 let toastTimer;
 function notify(message) {
   toast.textContent = message;
@@ -127,9 +132,9 @@ document.getElementById("login-form").addEventListener("submit", async event => 
       setStatus("login-status", "Please verify your email first. Open the verification email sent when you registered.");
       return;
     }
-    notify("Welcome back to WITH U!");
     loginDialog.close();
     form.reset();
+    await showMemberHome(credential.user);
   } catch (error) {
     setStatus("login-status", friendlyAuthError(error));
   } finally {
@@ -137,10 +142,43 @@ document.getElementById("login-form").addEventListener("submit", async event => 
   }
 });
 
+function safeText(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+async function showMemberHome(user) {
+  let profile = {};
+  try {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (snap.exists()) profile = snap.data();
+  } catch (error) {
+    console.error("Could not load member profile", error);
+  }
+  const displayName = safeText(profile.name || user.displayName || "WITH U member");
+  const email = safeText(user.email || "");
+  const initials = safeText((profile.name || user.displayName || "U").trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase());
+  main.innerHTML = `
+    <section class="member-home">
+      <div class="member-welcome"><div class="member-avatar">${initials}</div><div><div class="eyebrow">YOUR WITH U SPACE</div><h1>Welcome, ${displayName}!</h1><p>${email}</p></div></div>
+      <div class="member-panel"><div class="member-panel-icon">♡</div><div><h2>Your journey starts here</h2><p>Your account is active. Next, set up your profile so people can learn about you.</p><span class="member-status">Account verified</span></div></div>
+      <div class="member-grid"><article><span>01</span><h3>Build your profile</h3><p>Add your photos, bio, city and interests.</p><small>Next step</small></article><article><span>02</span><h3>Choose your connections</h3><p>Tell WITH U what kind of people you hope to meet.</p><small>Coming next</small></article><article><span>03</span><h3>Discover people</h3><p>Explore compatible people and meaningful connections.</p><small>Coming next</small></article></div>
+      <p class="member-note">Matching, chat and calls are not active yet. We are building these features step by step.</p>
+    </section>`;
+  topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
+  footer.hidden = true;
+  document.body.dataset.signedIn = "true";
+  document.getElementById("member-logout").addEventListener("click", async () => {
+    await signOut(auth);
+    main.innerHTML = originalMain;
+    topActions.innerHTML = originalTopActions;
+    footer.hidden = false;
+    location.reload();
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 if (auth) {
   onAuthStateChanged(auth, user => {
     if (user && user.emailVerified) {
-      document.body.dataset.signedIn = "true";
+      showMemberHome(user);
     } else {
       delete document.body.dataset.signedIn;
     }
