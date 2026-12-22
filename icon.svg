@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff70b5"/><stop offset=".55" stop-color="#b47cff"/><stop offset="1" stop-color="#8178ff"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#160f2b"/><path d="M256 407C190 350 91 287 91 176c0-62 44-104 101-104 36 0 59 20 64 53 11-33 35-53 71-53 57 0 101 42 101 104 0 111-106 181-172 231Z" fill="none" stroke="url(#g)" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><path d="M151 340c102-9 174-100 222-202M175 281c53-6 99-37 135-86M205 365c9-73 47-135 119-184" fill="none" stroke="#ffb4d8" stroke-width="13" stroke-linecap="round"/><path d="M124 375c72 20 155-5 218-65" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff75b9"/><stop offset=".52" stop-color="#b477ef"/><stop offset="1" stop-color="#716dff"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffd5ec"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="512" height="512" rx="118" fill="#170f2b"/>
+<circle cx="256" cy="242" r="192" fill="url(#bg)" opacity=".12"/>
+<path d="M118 354c-30-38-39-92-17-138 17-36 48-58 87-62" fill="none" stroke="#ff91c8" stroke-width="13" stroke-linecap="round"/>
+<path d="M394 354c30-38 39-92 17-138-17-36-48-58-87-62" fill="none" stroke="#b99aff" stroke-width="13" stroke-linecap="round"/>
+<!-- two people facing one another -->
+<circle cx="177" cy="184" r="42" fill="url(#bg)" stroke="#fff" stroke-width="8"/>
+<path d="M91 333c5-65 38-101 86-101s81 36 86 101c-35 30-137 30-172 0Z" fill="url(#bg)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="335" cy="184" r="42" fill="url(#bg)" stroke="#fff" stroke-width="8"/>
+<path d="M249 333c5-65 38-101 86-101s81 36 86 101c-35 30-137 30-172 0Z" fill="url(#bg)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<!-- central connection heart -->
+<path d="M256 346c-35-27-65-51-65-83 0-23 17-39 39-39 13 0 23 7 26 19 4-12 14-19 27-19 22 0 39 16 39 39 0 32-31 57-66 83Z" fill="#fff" stroke="#ff8fc5" stroke-width="7" stroke-linejoin="round"/>
+<!-- feather sweep, the signature mark -->
+<path d="M256 405c-9-45 2-94 39-135 24-27 55-43 83-49-12 30-31 58-58 79-20 16-42 25-64 28" fill="none" stroke="url(#shine)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M260 385c18-30 40-55 70-76M278 349l-1-35M299 329l-19-5M321 305l-20-2" fill="none" stroke="#ffd1e9" stroke-width="6" stroke-linecap="round"/>
+<path d="M147 389h218" stroke="#fff" stroke-opacity=".2" stroke-width="5" stroke-linecap="round"/>
+</svg>
