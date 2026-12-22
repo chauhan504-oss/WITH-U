@@ -8,7 +8,7 @@ import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.
  * These values are public web-app identifiers, not private service-account keys.
  */
 const firebaseConfig = {
-  apiKey: "AIzaSyB2xFTHpCu5XOUs4sgQBnjHqP1iLe7EW4",
+  apiKey: "AIzaSyB2xFTHpCu5XOUs4sgQBnjrbHqPiLe7EW4",
   authDomain: "with-u-cde23.firebaseapp.com",
   projectId: "with-u-cde23",
   storageBucket: "with-u-cde23.firebasestorage.app",
