@@ -152,25 +152,85 @@ async function showMemberHome(user) {
     if (snap.exists()) profile = snap.data();
   } catch (error) {
     console.error("Could not load member profile", error);
+    notify("Your profile could not be loaded. Please refresh and try again.");
   }
-  const displayName = safeText(profile.name || user.displayName || "WITH U member");
+  const displayNameRaw = profile.name || user.displayName || "WITH U member";
+  const displayName = safeText(displayNameRaw);
   const email = safeText(user.email || "");
-  const initials = safeText((profile.name || user.displayName || "U").trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase());
+  const initials = safeText(displayNameRaw.trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase());
+  const selectedIntentions = Array.isArray(profile.intentions) ? profile.intentions : [];
+  const selectedInterests = Array.isArray(profile.interests) ? profile.interests : [];
+  const intentionOptions = ["Friendship","New People & Connections","Casual Dating","Serious Relationship","Long-term Commitment","Travel Companion","Language Exchange","Activity Partner"];
+  const interestOptions = ["Travel","Hiking & Outdoors","Food","Music","Movies","Fitness","Reading","Technology","Photography","Languages","Culture"];
+  const checkOptions = (items, selected, group) => items.map(item => `<label class="profile-check"><input type="checkbox" name="${group}" value="${safeText(item)}" ${selected.includes(item) ? "checked" : ""}><span>${safeText(item)}</span></label>`).join("");
   main.innerHTML = `
     <section class="member-home">
       <div class="member-welcome"><div class="member-avatar">${initials}</div><div><div class="eyebrow">YOUR WITH U SPACE</div><h1>Welcome, ${displayName}!</h1><p>${email}</p></div></div>
-      <div class="member-panel"><div class="member-panel-icon">♡</div><div><h2>Your journey starts here</h2><p>Your account is active. Next, set up your profile so people can learn about you.</p><span class="member-status">Account verified</span></div></div>
-      <div class="member-grid"><article><span>01</span><h3>Build your profile</h3><p>Add your photos, bio, city and interests.</p><small>Next step</small></article><article><span>02</span><h3>Choose your connections</h3><p>Tell WITH U what kind of people you hope to meet.</p><small>Coming next</small></article><article><span>03</span><h3>Discover people</h3><p>Explore compatible people and meaningful connections.</p><small>Coming next</small></article></div>
-      <p class="member-note">Matching, chat and calls are not active yet. We are building these features step by step.</p>
+      <div class="member-panel"><div class="member-panel-icon">♡</div><div><h2>Let's build your profile</h2><p>Add a little about yourself and choose the connections you would like to make. You can edit these details later.</p><span class="member-status">Email verified</span></div></div>
+      <form class="profile-editor" id="profile-editor">
+        <div class="profile-section-head"><div><span class="eyebrow">STEP 1 · YOUR DETAILS</span><h2>About you</h2></div><span class="profile-save-state" id="profile-save-state">Saved details load automatically</span></div>
+        <div class="profile-fields">
+          <label>Display name<input name="profileName" maxlength="80" required value="${safeText(profile.name || user.displayName || "")}"></label>
+          <label>Country<input name="profileCountry" maxlength="80" value="${safeText(profile.country || "")}"></label>
+          <label>City<input name="profileCity" maxlength="80" value="${safeText(profile.city || "")}"></label>
+          <label class="profile-wide">Short bio<textarea name="bio" maxlength="500" rows="4" placeholder="Tell people a little about yourself…">${safeText(profile.bio || "")}</textarea><small>Up to 500 characters.</small></label>
+        </div>
+        <div class="profile-choice-block"><h3>What kind of connection are you looking for?</h3><p>Select all that feel right. You can change these any time.</p><div class="profile-check-grid">${checkOptions(intentionOptions,selectedIntentions,"intentions")}</div></div>
+        <div class="profile-choice-block"><h3>Your interests</h3><p>Choose a few things you enjoy.</p><div class="profile-check-grid">${checkOptions(interestOptions,selectedInterests,"interests")}</div></div>
+        <div class="profile-editor-actions"><p id="profile-status" class="profile-status" role="status" aria-live="polite"></p><button class="btn btn-primary btn-large" type="submit" id="save-profile">Save profile</button></div>
+      </form>
+      <section class="photo-next-step"><div><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Before your profile can be published, WITH U will require at least 3 photos. Photo upload will be enabled after secure Firebase Storage setup.</p><span class="photo-requirement">0 / 3 minimum photos added</span></div><div class="photo-placeholder">＋<small>Photo uploads coming next</small></div></section>
+      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
   footer.hidden = true;
   document.body.dataset.signedIn = "true";
+  const editor = document.getElementById("profile-editor");
+  editor.addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const saveButton = document.getElementById("save-profile");
+    const status = document.getElementById("profile-status");
+    const state = document.getElementById("profile-save-state");
+    const name = String(data.get("profileName") || "").trim();
+    if (!name) { status.textContent = "Please enter your display name."; return; }
+    const intentions = data.getAll("intentions").map(String);
+    const interests = data.getAll("interests").map(String);
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving…";
+    status.textContent = "";
+    try {
+      await setDoc(doc(db, "users", user.uid), {
+        name,
+        country: String(data.get("profileCountry") || "").trim(),
+        city: String(data.get("profileCity") || "").trim(),
+        bio: String(data.get("bio") || "").trim(),
+        intentions,
+        interests,
+        profileComplete: false,
+        profileUpdatedAt: serverTimestamp()
+      }, {merge:true});
+      await updateProfile(user, {displayName:name});
+      status.textContent = "Your profile details have been saved.";
+      status.classList.add("success");
+      state.textContent = "Saved just now";
+      notify("Profile details saved.");
+      const heading = document.querySelector(".member-welcome h1");
+      if (heading) heading.textContent = "Welcome, " + name + "!";
+      const avatar = document.querySelector(".member-avatar");
+      if (avatar) avatar.textContent = name.trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase();
+    } catch (error) {
+      console.error("Profile save failed", error);
+      status.textContent = friendlyAuthError(error);
+      status.classList.remove("success");
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save profile";
+    }
+  });
   document.getElementById("member-logout").addEventListener("click", async () => {
     await signOut(auth);
-    main.innerHTML = originalMain;
-    topActions.innerHTML = originalTopActions;
-    footer.hidden = false;
     location.reload();
   });
   window.scrollTo({top:0,behavior:"smooth"});
