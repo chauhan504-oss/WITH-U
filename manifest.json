@@ -9,8 +9,8 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "with-u-icon.jpg",
-      "sizes": "192x192",
+      "src": "with-u-icon.jpg?v=2",
+      "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any"
     }
