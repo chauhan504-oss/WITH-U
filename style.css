@@ -69,3 +69,13 @@
 .splash-tagline{color:#8a4773;opacity:1;animation:none!important}
 .splash-figure-left,.splash-figure-right{animation-duration:1.05s;animation-delay:.15s}
 @media(max-width:560px){.splash-logo-wrap{width:min(112vw,590px);max-width:590px}.splash-screen{padding:0 2vw;gap:12px}}
+
+
+/* v8 — account access dialogs */
+.app-dialog form{position:relative}
+.auth-status{display:none;font-size:12px;line-height:1.55;padding:10px 12px;border-radius:10px;margin:12px 0;color:#ffd6e9;background:rgba(255,112,181,.1);border:1px solid rgba(255,112,181,.22)}
+.auth-status.show{display:block}
+.auth-status.success{color:#c5ffe2;background:rgba(67,201,139,.1);border-color:rgba(67,201,139,.25)}
+.dialog-switch{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 0}
+.dialog-switch button{background:none;border:0;color:#ff9bc9;font-weight:700;cursor:pointer;padding:3px 5px}
+.app-dialog input:invalid:not(:placeholder-shown){border-color:rgba(255,112,181,.55)}
