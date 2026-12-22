@@ -52,3 +52,10 @@
   .splash-screen{gap:12px;padding:0 2vw}
   .splash-tagline{font-size:10px;letter-spacing:1.7px}
 }
+
+
+/* v6: make the original WITH U opening animation noticeably larger on phones */
+.splash-logo-wrap{width:min(108vw,560px);max-width:560px}
+@media(max-width:560px){
+  .splash-logo-wrap{width:min(112vw,590px);max-width:590px}
+}
