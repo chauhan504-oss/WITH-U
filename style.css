@@ -59,3 +59,13 @@
 @media(max-width:560px){
   .splash-logo-wrap{width:min(112vw,590px);max-width:590px}
 }
+
+
+/* v7: full-screen fixed white splash; only the foreground logo figures move */
+.splash-screen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:100vh;background:#fff;overflow:hidden;justify-content:center;z-index:9999}
+.splash-logo-wrap{background:#fff;box-shadow:none}
+.splash-logo{opacity:1!important;animation:none!important}
+.splash-heart,.splash-glow,.splash-loader{display:none!important}
+.splash-tagline{color:#8a4773;opacity:1;animation:none!important}
+.splash-figure-left,.splash-figure-right{animation-duration:1.05s;animation-delay:.15s}
+@media(max-width:560px){.splash-logo-wrap{width:min(112vw,590px);max-width:590px}.splash-screen{padding:0 2vw;gap:12px}}
