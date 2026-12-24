@@ -319,6 +319,7 @@ async function showMemberHome(user) {
       if (action === "main") {
         await setDoc(doc(db, "users", user.uid), {mainPhotoUrl:selectedUrl, profileUpdatedAt:serverTimestamp()}, {merge:true});
         profile.mainPhotoUrl = selectedUrl;
+        if (profile.discoverable) await discoverRequest(user,{action:"publish",profile});
         status.textContent = "Main profile photo updated.";
       } else if (action === "delete") {
         if (urls.length <= 3) throw new Error("Keep at least 3 profile photos. Add another photo before deleting this one.");
@@ -338,6 +339,7 @@ async function showMemberHome(user) {
         const nextMain = profile.mainPhotoUrl === selectedUrl ? (urls[0] || "") : profile.mainPhotoUrl;
         profile.mainPhotoUrl = nextMain;
         await setDoc(doc(db,"users",user.uid),{photoUrls:urls,mainPhotoUrl:nextMain,profileUpdatedAt:serverTimestamp()},{merge:true});
+        if (profile.discoverable) await discoverRequest(user,{action:"publish",profile});
         status.textContent = "Photo deleted successfully.";
       }
       status.classList.add("success");
@@ -391,6 +393,7 @@ async function showMemberHome(user) {
           profile.mainPhotoUrl = result.publicUrl;
           await setDoc(doc(db,"users",user.uid),{mainPhotoUrl:result.publicUrl},{merge:true});
         }
+        if (profile.discoverable) await discoverRequest(user,{action:"publish",profile});
         renderPhotoGrid();
         count.textContent = current.length + " / 3 minimum photos added";
         status.textContent = current.length >= 3 ? "Photo saved. Your minimum photo requirement is complete." : "Photo saved. Add " + (3-current.length) + " more to reach the minimum.";
