@@ -199,7 +199,7 @@ async function showMemberHome(user) {
         <div class="profile-choice-block"><h3>Your interests</h3><p>Choose a few things you enjoy.</p><div class="profile-check-grid">${checkOptions(interestOptions,selectedInterests,"interests")}</div></div>
         <div class="profile-editor-actions"><p id="profile-status" class="profile-status" role="status" aria-live="polite"></p><button class="btn btn-primary btn-large" type="submit" id="save-profile">Save profile</button></div>
       </form>
-      <section class="photo-next-step"><div><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Before your profile can be published, WITH U will require at least 3 photos. Photo upload will be enabled after secure Firebase Storage setup.</p><span class="photo-requirement">0 / 3 minimum photos added</span></div><div class="photo-placeholder">＋<small>Photo uploads coming next</small></div></section>
+      <section class="photo-next-step"><div class="photo-upload-copy"><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Add at least 3 clear photos so people can recognise you. JPG, PNG or WebP · Maximum 5 MB each.</p><span class="photo-requirement" id="photo-count">${(Array.isArray(profile.photoUrls)?profile.photoUrls.length:0)} / 3 minimum photos added</span><label class="photo-upload-button" for="profile-photo-input">＋ Choose photos</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p></div><div class="profile-photo-grid" id="profile-photo-grid">${(Array.isArray(profile.photoUrls)?profile.photoUrls:[]).map(url => '<img src="'+safeText(url)+'" alt="Your profile photo" loading="lazy">').join("")}</div></section>
       <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
@@ -248,6 +248,59 @@ async function showMemberHome(user) {
       saveButton.disabled = false;
       saveButton.textContent = "Save profile";
     }
+  });
+  const photoInput = document.getElementById("profile-photo-input");
+  photoInput.addEventListener("change", async () => {
+    const files = Array.from(photoInput.files || []);
+    photoInput.value = "";
+    if (!files.length) return;
+    const current = Array.isArray(profile.photoUrls) ? [...profile.photoUrls] : [];
+    if (current.length + files.length > 6) {
+      document.getElementById("photo-upload-status").textContent = "You can add up to 6 profile photos.";
+      return;
+    }
+    const status = document.getElementById("photo-upload-status");
+    const count = document.getElementById("photo-count");
+    const grid = document.getElementById("profile-photo-grid");
+    photoInput.disabled = true;
+    for (const file of files) {
+      if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        status.textContent = "Each photo must be JPG, PNG or WebP and no larger than 5 MB.";
+        continue;
+      }
+      status.textContent = "Uploading " + file.name + "…";
+      try {
+        const idToken = await user.getIdToken();
+        const body = new FormData();
+        body.append("file", file, file.name);
+        const response = await fetch("https://hbmpbmywwapozrmwsvle.supabase.co/functions/v1/upload-profile-photo", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + idToken,
+            "apikey": "sb_publishable_5qTAO7rm_1cp4K2BkWc-vw_kDjqpC4f"
+          },
+          body
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.publicUrl) throw new Error(result.error || "Photo upload failed. Please try again.");
+        current.push(result.publicUrl);
+        await setDoc(doc(db, "users", user.uid), {photoUrls:current, profileUpdatedAt:serverTimestamp()}, {merge:true});
+        profile.photoUrls = [...current];
+        const img = document.createElement("img");
+        img.src = result.publicUrl;
+        img.alt = "Your profile photo";
+        img.loading = "lazy";
+        grid.appendChild(img);
+        count.textContent = current.length + " / 3 minimum photos added";
+        status.textContent = current.length >= 3 ? "Photo saved. Your minimum photo requirement is complete." : "Photo saved. Add " + (3-current.length) + " more to reach the minimum.";
+        status.classList.add("success");
+      } catch (error) {
+        console.error("Profile photo upload failed", error);
+        status.textContent = error.message || "Could not upload this photo.";
+        status.classList.remove("success");
+      }
+    }
+    photoInput.disabled = false;
   });
   document.getElementById("member-logout").addEventListener("click", async () => {
     await signOut(auth);
