@@ -230,6 +230,10 @@ function renderDiscoverCards(profiles) {
       <p class="swipe-hint">Swipe right to like · Swipe left to pass</p>
       <div class="swipe-safety-actions"><button type="button" id="report-profile">Report</button><button type="button" id="block-profile">Block</button></div>`;
     const card = document.getElementById("active-swipe-card");
+    card.querySelectorAll(".swipe-extra-photos img").forEach(thumb => thumb.addEventListener("click", () => {
+      const heroImage = card.querySelector(".swipe-hero");
+      if (heroImage) heroImage.src = thumb.src;
+    }));
     let busy = false;
     const finish = async (liked) => {
       if (busy) return;
@@ -242,6 +246,7 @@ function renderDiscoverCards(profiles) {
           target_id: person.user_id
         });
         if (liked && result.matched) {
+          current++;
           notify("IT'S A MATCH! You both liked each other.");
           await window.withULoadMatches();
           window.withUShowMatches();
@@ -353,7 +358,7 @@ async function showMemberHome(user) {
       <section class="discover-browser" id="discover-browser"><div class="discover-browser-head"><div><span class="eyebrow">MEET PEOPLE</span><h2>Discover</h2><p>Find people by shared interests and intentions.</p></div><div class="discover-page-actions"><button type="button" class="btn btn-soft" id="open-matches">♡ Matches</button><button type="button" class="btn btn-soft" id="back-to-profile">Edit profile</button><button type="button" class="btn btn-soft" id="refresh-discover">Refresh</button></div></div><p class="discover-status" id="discover-status" role="status" aria-live="polite"></p><div class="discover-results" id="discover-results"><div class="discover-empty"><span>♡</span><h3>Ready when you are</h3><p>Choose Explore people to see members who have opted in.</p></div></div>
         <section class="matches-screen" id="matches-screen" hidden><div class="matches-heading"><button type="button" class="btn btn-soft" id="back-to-discover">← Discover</button><h2>Your Matches</h2><p>People who liked you back.</p></div><div id="matches-list" class="matches-list"></div></section>
         <section class="chat-screen" id="chat-screen" hidden><div class="chat-heading"><button type="button" class="btn btn-soft" id="back-to-matches">← Matches</button><div id="chat-person-title">Conversation</div></div><div id="chat-messages" class="chat-messages"></div><form id="chat-compose" class="chat-compose"><input name="message" maxlength="2000" placeholder="Write a message…" autocomplete="off" required><button type="submit" class="btn btn-primary">Send</button></form></section>
-      </section>\n      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
+      </section>\n      <p class="member-note">Your profile stays private until you choose to appear in Discover. Likes, mutual matches, private chat, blocking and reporting are available. Voice and video calling are planned for a later update.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
   footer.hidden = true;
