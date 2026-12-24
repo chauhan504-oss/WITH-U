@@ -164,6 +164,18 @@ document.getElementById("login-form").addEventListener("submit", async event => 
 
 
 const DISCOVER_ENDPOINT = "https://hbmpbmywwapozrmwsvle.supabase.co/functions/v1/discover-profiles";
+const MATCHING_ENDPOINT = "https://hbmpbmywwapozrmwsvle.supabase.co/functions/v1/with-u-matching";
+async function matchingRequest(user, payload) {
+  const token = await user.getIdToken();
+  const response = await fetch(MATCHING_ENDPOINT, {
+    method:"POST",
+    headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_PUBLIC_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.error || "Matching service is temporarily unavailable.");
+  return result;
+}
 const SUPABASE_PUBLIC_KEY = "sb_publishable_5qTAO7rm_1cp4K2BkWc-vw_kDjqpC4f";
 async function discoverRequest(user, payload) {
   const token = await user.getIdToken();
@@ -217,13 +229,35 @@ function renderDiscoverCards(profiles) {
       </div>
       <p class="swipe-hint">Swipe right to like · Swipe left to pass</p>`;
     const card = document.getElementById("active-swipe-card");
-    const finish = (liked) => {
-      if (liked) {
-        likedThisVisit.add(person.uid || person.user_id || person.display_name);
-        notify("Like noted for this visit. Mutual matching is coming soon.");
+    let busy = false;
+    const finish = async (liked) => {
+      if (busy) return;
+      busy = true;
+      document.getElementById("swipe-pass").disabled = true;
+      document.getElementById("swipe-like").disabled = true;
+      try {
+        const result = await matchingRequest(window.withUCurrentUser, {
+          action: liked ? "like" : "pass",
+          target_id: person.user_id
+        });
+        if (liked && result.matched) {
+          notify("IT'S A MATCH! You both liked each other.");
+          await loadMatches();
+          showMatchesView();
+        } else if (liked) {
+          notify("Like sent!");
+          current++;
+          renderCurrent();
+        } else {
+          current++;
+          renderCurrent();
+        }
+      } catch(error) {
+        notify(error.message || "Could not save your choice. Try again.");
+        busy = false;
+        document.getElementById("swipe-pass")?.removeAttribute("disabled");
+        document.getElementById("swipe-like")?.removeAttribute("disabled");
       }
-      current++;
-      renderCurrent();
     };
     document.getElementById("swipe-pass").addEventListener("click", () => finish(false));
     document.getElementById("swipe-like").addEventListener("click", () => finish(true));
@@ -259,6 +293,7 @@ function safeText(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 async function showMemberHome(user) {
+  window.withUCurrentUser = user;
   let profile = {};
   try {
     const snap = await getDoc(doc(db, "users", user.uid));
@@ -297,7 +332,10 @@ async function showMemberHome(user) {
         <div><span class="eyebrow">STEP 3 · DISCOVER</span><h2>Your visibility</h2><p>Your profile stays private until you choose to publish it. Only your display name, age, location, bio, interests and selected photos appear.</p><span class="discover-visibility-state" id="discover-visibility-state">${profile.discoverable ? "Your profile is visible in Discover." : "Your profile is private."}</span></div>
         <div class="discover-control-actions"><button type="button" class="btn btn-primary" id="toggle-discover">${profile.discoverable ? "Remove from Discover" : "Show me in Discover"}</button><button type="button" class="btn btn-soft" id="open-discover">Explore people</button></div>
       </section>
-      <section class="discover-browser" id="discover-browser"><div class="discover-browser-head"><div><span class="eyebrow">MEET PEOPLE</span><h2>Discover</h2><p>Find people by shared interests and intentions.</p></div><div class="discover-page-actions"><button type="button" class="btn btn-soft" id="back-to-profile">Edit profile</button><button type="button" class="btn btn-soft" id="refresh-discover">Refresh</button></div></div><p class="discover-status" id="discover-status" role="status" aria-live="polite"></p><div class="discover-results" id="discover-results"><div class="discover-empty"><span>♡</span><h3>Ready when you are</h3><p>Choose Explore people to see members who have opted in.</p></div></div></section>\n      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
+      <section class="discover-browser" id="discover-browser"><div class="discover-browser-head"><div><span class="eyebrow">MEET PEOPLE</span><h2>Discover</h2><p>Find people by shared interests and intentions.</p></div><div class="discover-page-actions"><button type="button" class="btn btn-soft" id="open-matches">♡ Matches</button><button type="button" class="btn btn-soft" id="back-to-profile">Edit profile</button><button type="button" class="btn btn-soft" id="refresh-discover">Refresh</button></div></div><p class="discover-status" id="discover-status" role="status" aria-live="polite"></p><div class="discover-results" id="discover-results"><div class="discover-empty"><span>♡</span><h3>Ready when you are</h3><p>Choose Explore people to see members who have opted in.</p></div></div>
+        <section class="matches-screen" id="matches-screen" hidden><div class="matches-heading"><button type="button" class="btn btn-soft" id="back-to-discover">← Discover</button><h2>Your Matches</h2><p>People who liked you back.</p></div><div id="matches-list" class="matches-list"></div></section>
+        <section class="chat-screen" id="chat-screen" hidden><div class="chat-heading"><button type="button" class="btn btn-soft" id="back-to-matches">← Matches</button><div id="chat-person-title">Conversation</div></div><div id="chat-messages" class="chat-messages"></div><form id="chat-compose" class="chat-compose"><input name="message" maxlength="2000" placeholder="Write a message…" autocomplete="off" required><button type="submit" class="btn btn-primary">Send</button></form></section>
+      </section>\n      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
   footer.hidden = true;
@@ -478,6 +516,80 @@ async function showMemberHome(user) {
       discoverStatus.textContent = error.message || "Could not load profiles.";
     }
   }
+  let activeMatchId = null;
+  let activeMatchProfile = null;
+  let chatRefreshTimer = null;
+  async function loadMatches() {
+    const result = await matchingRequest(user,{action:"matches"});
+    const host = document.getElementById("matches-list");
+    if (!host) return;
+    const matches = result.matches || [];
+    if (!matches.length) {
+      host.innerHTML = '<div class="discover-empty"><span>♡</span><h3>No matches yet</h3><p>When someone you liked likes you back, you will find them here.</p></div>';
+      return;
+    }
+    host.innerHTML = matches.map(match => {
+      const p = match.profile || {};
+      return `<button type="button" class="match-row" data-match-id="${safeText(match.id)}" data-other-id="${safeText(match.other_user_id)}"><img src="${safeText(p.main_photo_url || "")}" alt=""><span><b>${safeText(p.display_name || "WITH U member")}</b><small>${safeText([p.city,p.country].filter(Boolean).join(", "))}</small></span><i>Message →</i></button>`;
+    }).join("");
+    host.querySelectorAll("[data-match-id]").forEach(button => button.addEventListener("click", async () => {
+      const match = matches.find(item => item.id === button.dataset.matchId);
+      if (match) await openChat(match);
+    }));
+  }
+  function showMatchesView() {
+    document.getElementById("discover-results").hidden = true;
+    document.getElementById("matches-screen").hidden = false;
+    document.getElementById("chat-screen").hidden = true;
+    document.getElementById("discover-status").textContent = "";
+  }
+  async function openChat(match) {
+    activeMatchId = match.id;
+    activeMatchProfile = match.profile || null;
+    document.getElementById("discover-results").hidden = true;
+    document.getElementById("matches-screen").hidden = true;
+    document.getElementById("chat-screen").hidden = false;
+    document.getElementById("chat-person-title").textContent = activeMatchProfile?.display_name || "WITH U member";
+    await loadChatMessages();
+    clearInterval(chatRefreshTimer);
+    chatRefreshTimer = setInterval(() => { if (activeMatchId) loadChatMessages().catch(()=>{}); }, 8000);
+  }
+  async function loadChatMessages() {
+    if (!activeMatchId) return;
+    const result = await matchingRequest(user,{action:"messages",match_id:activeMatchId});
+    const host = document.getElementById("chat-messages");
+    host.innerHTML = (result.messages || []).map(message => `<div class="chat-bubble ${message.sender_id === user.uid ? "mine" : "theirs"}">${safeText(message.body)}<small>${new Date(message.created_at).toLocaleString()}</small></div>`).join("") || '<p class="chat-empty">Say hello and start the conversation.</p>';
+    host.scrollTop = host.scrollHeight;
+  }
+  document.getElementById("open-matches").addEventListener("click", async () => {
+    try { await loadMatches(); showMatchesView(); }
+    catch(error) { notify(error.message); }
+  });
+  document.getElementById("back-to-discover").addEventListener("click", () => {
+    document.getElementById("matches-screen").hidden = true;
+    document.getElementById("chat-screen").hidden = true;
+    document.getElementById("discover-results").hidden = false;
+  });
+  document.getElementById("back-to-matches").addEventListener("click", async () => {
+    clearInterval(chatRefreshTimer); activeMatchId = null;
+    document.getElementById("chat-screen").hidden = true;
+    await loadMatches(); showMatchesView();
+  });
+  document.getElementById("chat-compose").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const input = form.elements.message;
+    const message = input.value.trim();
+    if (!message || !activeMatchId) return;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      await matchingRequest(user,{action:"send_message",match_id:activeMatchId,message});
+      input.value = "";
+      await loadChatMessages();
+    } catch(error) { notify(error.message); }
+    finally { button.disabled = false; input.focus(); }
+  });
   document.getElementById("open-discover").addEventListener("click", async () => {
     document.querySelector(".member-home").classList.add("discover-mode");
     window.scrollTo({top:0,behavior:"instant"});
