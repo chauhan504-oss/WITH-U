@@ -420,7 +420,11 @@ async function showMemberHome(user) {
       discoverStatus.textContent = error.message || "Could not load profiles.";
     }
   }
-  document.getElementById("continue-discover").addEventListener("click", async () => {\n    document.getElementById("discover-control-panel").scrollIntoView({behavior:"smooth",block:"start"});\n    discoverStatus.textContent = "Your profile is saved. Choose Show me in Discover when you are ready.";\n  });\n  document.getElementById("open-discover").addEventListener("click", async () => {
+  document.getElementById("continue-discover").addEventListener("click", async () => {
+    document.getElementById("discover-control-panel").scrollIntoView({behavior:"smooth",block:"start"});
+    discoverStatus.textContent = "Your profile is saved. Choose Show me in Discover when you are ready.";
+  });
+  document.getElementById("open-discover").addEventListener("click", async () => {
     document.getElementById("discover-browser").scrollIntoView({behavior:"smooth",block:"start"});
     await loadDiscover();
   });
