@@ -199,7 +199,7 @@ async function showMemberHome(user) {
         <div class="profile-choice-block"><h3>Your interests</h3><p>Choose a few things you enjoy.</p><div class="profile-check-grid">${checkOptions(interestOptions,selectedInterests,"interests")}</div></div>
         <div class="profile-editor-actions"><p id="profile-status" class="profile-status" role="status" aria-live="polite"></p><button class="btn btn-primary btn-large" type="submit" id="save-profile">Save profile</button></div>
       </form>
-      <section class="photo-next-step"><div class="photo-upload-copy"><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Add at least 3 clear photos so people can recognise you. JPG, PNG or WebP · Maximum 5 MB each.</p><span class="photo-requirement" id="photo-count">${(Array.isArray(profile.photoUrls)?profile.photoUrls.length:0)} / 3 minimum photos added</span><label class="photo-upload-button" for="profile-photo-input">＋ Choose photos</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p></div><div class="profile-photo-grid" id="profile-photo-grid">${(Array.isArray(profile.photoUrls)?profile.photoUrls:[]).map(url => '<img src="'+safeText(url)+'" alt="Your profile photo" loading="lazy">').join("")}</div></section>
+      <section class="photo-next-step"><div class="photo-upload-copy"><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Add at least 3 clear photos so people can recognise you. JPG, PNG or WebP · Maximum 5 MB each.</p><span class="photo-requirement" id="photo-count">${(Array.isArray(profile.photoUrls)?profile.photoUrls.length:0)} / 3 minimum photos added</span><label class="photo-upload-button" for="profile-photo-input">＋ Choose photos</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p></div><div class="profile-photo-grid" id="profile-photo-grid">${(Array.isArray(profile.photoUrls)?profile.photoUrls:[]).map((url,index) => `<article class="profile-photo-card"><img src="${safeText(url)}" alt="Your profile photo" loading="lazy"><span class="photo-main-tag" ${(profile.mainPhotoUrl || profile.photoUrls?.[0])===url ? "" : "hidden"}>MAIN PHOTO</span><div class="photo-card-actions"><button type="button" data-photo-action="main" data-photo-index="${index}" ${(profile.mainPhotoUrl || profile.photoUrls?.[0])===url ? "disabled" : ""}>Set main</button><button type="button" class="photo-delete-action" data-photo-action="delete" data-photo-index="${index}" ${(profile.photoUrls||[]).length<=3 ? "disabled" : ""}>Delete</button></div></article>`).join("")}</div></section>
       <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
@@ -249,6 +249,59 @@ async function showMemberHome(user) {
       saveButton.textContent = "Save profile";
     }
   });
+  const photoGrid = document.getElementById("profile-photo-grid");
+  const renderPhotoGrid = () => {
+    const urls = Array.isArray(profile.photoUrls) ? profile.photoUrls : [];
+    const mainUrl = profile.mainPhotoUrl || urls[0] || "";
+    photoGrid.innerHTML = urls.map((url,index) => `<article class="profile-photo-card"><img src="${safeText(url)}" alt="Your profile photo" loading="lazy"><span class="photo-main-tag" ${mainUrl===url ? "" : "hidden"}>MAIN PHOTO</span><div class="photo-card-actions"><button type="button" data-photo-action="main" data-photo-index="${index}" ${mainUrl===url ? "disabled" : ""}>Set main</button><button type="button" class="photo-delete-action" data-photo-action="delete" data-photo-index="${index}" ${urls.length<=3 ? "disabled" : ""}>Delete</button></div></article>`).join("");
+  };
+  photoGrid.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-photo-action]");
+    if (!button || button.disabled) return;
+    const index = Number(button.dataset.photoIndex);
+    const urls = Array.isArray(profile.photoUrls) ? [...profile.photoUrls] : [];
+    const selectedUrl = urls[index];
+    if (!selectedUrl) return;
+    const action = button.dataset.photoAction;
+    const status = document.getElementById("photo-upload-status");
+    const count = document.getElementById("photo-count");
+    const buttons = photoGrid.querySelectorAll("button");
+    buttons.forEach(item => item.disabled = true);
+    try {
+      if (action === "main") {
+        await setDoc(doc(db, "users", user.uid), {mainPhotoUrl:selectedUrl, profileUpdatedAt:serverTimestamp()}, {merge:true});
+        profile.mainPhotoUrl = selectedUrl;
+        status.textContent = "Main profile photo updated.";
+      } else if (action === "delete") {
+        if (urls.length <= 3) throw new Error("Keep at least 3 profile photos. Add another photo before deleting this one.");
+        if (!confirm("Delete this profile photo permanently?")) return;
+        const photoPath = decodeURIComponent(new URL(selectedUrl).pathname.split("/profile-photos/")[1] || "");
+        if (!photoPath || !photoPath.startsWith(user.uid + "/")) throw new Error("This photo does not belong to your account.");
+        const idToken = await user.getIdToken();
+        const response = await fetch("https://hbmpbmywwapozrmwsvle.supabase.co/functions/v1/upload-profile-photo", {
+          method:"POST",
+          headers:{"Authorization":"Bearer "+idToken,"apikey":"sb_publishable_5qTAO7rm_1cp4K2BkWc-vw_kDjqpC4f","Content-Type":"application/json"},
+          body:JSON.stringify({action:"delete",path:photoPath})
+        });
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok || !result.deleted) throw new Error(result.error || "Could not delete this photo.");
+        urls.splice(index,1);
+        profile.photoUrls = urls;
+        const nextMain = profile.mainPhotoUrl === selectedUrl ? (urls[0] || "") : profile.mainPhotoUrl;
+        profile.mainPhotoUrl = nextMain;
+        await setDoc(doc(db,"users",user.uid),{photoUrls:urls,mainPhotoUrl:nextMain,profileUpdatedAt:serverTimestamp()},{merge:true});
+        status.textContent = "Photo deleted successfully.";
+      }
+      status.classList.add("success");
+      count.textContent = (profile.photoUrls || []).length + " / 3 minimum photos added";
+      renderPhotoGrid();
+    } catch(error) {
+      status.textContent = error.message || "Could not update this photo.";
+      status.classList.remove("success");
+    } finally {
+      photoGrid.querySelectorAll("button").forEach(item => item.disabled = item.dataset.photoAction === "delete" && (profile.photoUrls || []).length <= 3 || item.dataset.photoAction === "main" && (profile.photoUrls || [])[Number(item.dataset.photoIndex)] === (profile.mainPhotoUrl || (profile.photoUrls || [])[0]));
+    }
+  });
   const photoInput = document.getElementById("profile-photo-input");
   photoInput.addEventListener("change", async () => {
     const files = Array.from(photoInput.files || []);
@@ -286,11 +339,11 @@ async function showMemberHome(user) {
         current.push(result.publicUrl);
         await setDoc(doc(db, "users", user.uid), {photoUrls:current, profileUpdatedAt:serverTimestamp()}, {merge:true});
         profile.photoUrls = [...current];
-        const img = document.createElement("img");
-        img.src = result.publicUrl;
-        img.alt = "Your profile photo";
-        img.loading = "lazy";
-        grid.appendChild(img);
+        if (!profile.mainPhotoUrl) {
+          profile.mainPhotoUrl = result.publicUrl;
+          await setDoc(doc(db,"users",user.uid),{mainPhotoUrl:result.publicUrl},{merge:true});
+        }
+        renderPhotoGrid();
         count.textContent = current.length + " / 3 minimum photos added";
         status.textContent = current.length >= 3 ? "Photo saved. Your minimum photo requirement is complete." : "Photo saved. Add " + (3-current.length) + " more to reach the minimum.";
         status.classList.add("success");
