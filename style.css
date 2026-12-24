@@ -453,3 +453,121 @@
   .member-home.discover-mode .swipe-name-line h3{font-size:24px}
   .member-home.discover-mode .swipe-actions{gap:26px}
 }
+
+
+/* Mobile-first full-screen discovery: replace the profile-builder view while swiping */
+@media (max-width: 650px) {
+  body[data-signed-in="true"] main { padding: 0 !important; }
+  body[data-signed-in="true"] .member-home.discover-mode {
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode > :not(#discover-browser) {
+    display: none !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode #discover-browser {
+    position: fixed !important;
+    z-index: 25 !important;
+    inset: 54px 0 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #f8f6fa !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-browser-head {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 2px 1px 9px !important;
+    margin: 0 !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-browser-head h2 {
+    font-size: 21px !important;
+    line-height: 1.15 !important;
+    margin: 1px 0 !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-browser-head p {
+    font-size: 10px !important;
+    margin: 2px 0 0 !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-page-actions {
+    display: flex !important;
+    gap: 5px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-page-actions .btn {
+    min-height: 34px !important;
+    padding: 6px 9px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-status {
+    flex: 0 0 auto !important;
+    min-height: 13px !important;
+    margin: 2px 1px 6px !important;
+    font-size: 9px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .discover-results {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .swipe-card {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border-radius: 22px !important;
+    touch-action: pan-y !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .swipe-actions {
+    flex: 0 0 auto !important;
+    margin: 10px auto 3px !important;
+    gap: 32px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .swipe-pass {
+    width: 56px !important; height: 56px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .swipe-like {
+    width: 68px !important; height: 68px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .swipe-hint {
+    flex: 0 0 auto !important;
+    margin: 0 0 3px !important;
+    font-size: 9px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode .swipe-safety-actions {
+    flex: 0 0 auto !important;
+    margin: 0 auto 2px !important;
+  }
+  body[data-signed-in="true"] .member-home.discover-mode #matches-screen,
+  body[data-signed-in="true"] .member-home.discover-mode #chat-screen {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 3 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    background: #fff !important;
+  }
+}
