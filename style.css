@@ -194,3 +194,8 @@
 
 #continue-discover[hidden]{display:none}
 .profile-editor-actions #continue-discover{white-space:nowrap}
+
+/* Dedicated Discover view after saving or choosing Explore */
+.member-home.discover-mode > :not(#discover-browser){display:none!important}
+.member-home.discover-mode #discover-browser{display:block;max-width:1120px;margin:24px auto;padding:clamp(20px,4vw,44px);min-height:70vh}
+.discover-page-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
