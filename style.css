@@ -147,3 +147,15 @@
 .profile-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(76px,112px));gap:10px;max-width:245px}
 .profile-photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid #eadfea;background:#f8f4f8}
 @media(max-width:650px){.photo-next-step{flex-direction:column}.photo-upload-copy{width:100%}.profile-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:none}.profile-photo-grid img{border-radius:12px}}
+
+/* Profile photo management cards */
+.profile-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:440px}
+.profile-photo-card{position:relative;min-width:0;padding:8px;border:1px solid #eadfea;border-radius:16px;background:#fff;overflow:hidden}
+.profile-photo-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px}
+.photo-main-tag{position:absolute;top:15px;left:15px;padding:5px 8px;border-radius:7px;background:#18794e;color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em}
+.photo-main-tag[hidden]{display:none}
+.photo-card-actions{display:flex;gap:6px;margin-top:8px}
+.photo-card-actions button{flex:1;min-width:0;padding:8px 5px;border:1px solid #e7dce9;border-radius:9px;background:#faf7fb;color:#71406d;font-size:11px;font-weight:800;cursor:pointer}
+.photo-card-actions button:disabled{opacity:.42;cursor:not-allowed}
+.photo-card-actions .photo-delete-action{color:#b23b59;border-color:#f0d8df;background:#fff8fa}
+@media(max-width:650px){.profile-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:440px}.photo-card-actions button{font-size:12px;padding:10px 4px}}
