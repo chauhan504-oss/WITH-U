@@ -241,7 +241,7 @@ async function showMemberHome(user) {
         <div><span class="eyebrow">STEP 3 · DISCOVER</span><h2>Your visibility</h2><p>Your profile stays private until you choose to publish it. Only your display name, age, location, bio, interests and selected photos appear.</p><span class="discover-visibility-state" id="discover-visibility-state">${profile.discoverable ? "Your profile is visible in Discover." : "Your profile is private."}</span></div>
         <div class="discover-control-actions"><button type="button" class="btn btn-primary" id="toggle-discover">${profile.discoverable ? "Remove from Discover" : "Show me in Discover"}</button><button type="button" class="btn btn-soft" id="open-discover">Explore people</button></div>
       </section>
-      <section class="discover-browser" id="discover-browser"><div class="discover-browser-head"><div><span class="eyebrow">MEET PEOPLE</span><h2>Discover</h2><p>Find people by shared interests and intentions.</p></div><button type="button" class="btn btn-soft" id="refresh-discover">Refresh</button></div><p class="discover-status" id="discover-status" role="status" aria-live="polite"></p><div class="discover-results" id="discover-results"><div class="discover-empty"><span>♡</span><h3>Ready when you are</h3><p>Choose Explore people to see members who have opted in.</p></div></div></section>\n      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
+      <section class="discover-browser" id="discover-browser"><div class="discover-browser-head"><div><span class="eyebrow">MEET PEOPLE</span><h2>Discover</h2><p>Find people by shared interests and intentions.</p></div><div class="discover-page-actions"><button type="button" class="btn btn-soft" id="back-to-profile">Edit profile</button><button type="button" class="btn btn-soft" id="refresh-discover">Refresh</button></div></div><p class="discover-status" id="discover-status" role="status" aria-live="polite"></p><div class="discover-results" id="discover-results"><div class="discover-empty"><span>♡</span><h3>Ready when you are</h3><p>Choose Explore people to see members who have opted in.</p></div></div></section>\n      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
   footer.hidden = true;
@@ -283,8 +283,9 @@ async function showMemberHome(user) {
       status.textContent = "Your profile details have been saved.";
       status.classList.add("success");
       state.textContent = "Saved just now";
-      notify("Profile details saved. Opening Discover…");
-      document.getElementById("discover-browser").scrollIntoView({behavior:"smooth",block:"start"});
+      notify("Profile saved. Opening Discover…");
+      document.querySelector(".member-home").classList.add("discover-mode");
+      window.scrollTo({top:0,behavior:"instant"});
       await loadDiscover();
       const heading = document.querySelector(".member-welcome h1");
       if (heading) heading.textContent = "Welcome, " + name + "!";
@@ -422,8 +423,13 @@ async function showMemberHome(user) {
     }
   }
   document.getElementById("open-discover").addEventListener("click", async () => {
-    document.getElementById("discover-browser").scrollIntoView({behavior:"smooth",block:"start"});
+    document.querySelector(".member-home").classList.add("discover-mode");
+    window.scrollTo({top:0,behavior:"instant"});
     await loadDiscover();
+  });
+  document.getElementById("back-to-profile").addEventListener("click", () => {
+    document.querySelector(".member-home").classList.remove("discover-mode");
+    window.scrollTo({top:0,behavior:"instant"});
   });
   document.getElementById("refresh-discover").addEventListener("click", loadDiscover);
   visibilityButton.addEventListener("click", async () => {
