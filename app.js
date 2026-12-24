@@ -227,7 +227,8 @@ function renderDiscoverCards(profiles) {
         <button type="button" class="swipe-action swipe-pass" id="swipe-pass" aria-label="Pass on profile">×</button>
         <button type="button" class="swipe-action swipe-like" id="swipe-like" aria-label="Like profile">♥</button>
       </div>
-      <p class="swipe-hint">Swipe right to like · Swipe left to pass</p>`;
+      <p class="swipe-hint">Swipe right to like · Swipe left to pass</p>
+      <div class="swipe-safety-actions"><button type="button" id="report-profile">Report</button><button type="button" id="block-profile">Block</button></div>`;
     const card = document.getElementById("active-swipe-card");
     let busy = false;
     const finish = async (liked) => {
@@ -261,6 +262,23 @@ function renderDiscoverCards(profiles) {
     };
     document.getElementById("swipe-pass").addEventListener("click", () => finish(false));
     document.getElementById("swipe-like").addEventListener("click", () => finish(true));
+    document.getElementById("report-profile").addEventListener("click", async () => {
+      const reason = prompt("Why are you reporting this profile? Please provide a short reason.");
+      if (!reason || reason.trim().length < 3) return;
+      try {
+        await matchingRequest(window.withUCurrentUser,{action:"report",target_id:person.user_id,reason:reason.trim()});
+        notify("Report submitted. Thank you for helping keep WITH U safe.");
+      } catch(error) { notify(error.message); }
+    });
+    document.getElementById("block-profile").addEventListener("click", async () => {
+      if (!confirm("Block this person? Their profile and conversation will no longer be available to you.")) return;
+      try {
+        await matchingRequest(window.withUCurrentUser,{action:"block",target_id:person.user_id});
+        notify("This profile has been blocked.");
+        current++;
+        renderCurrent();
+      } catch(error) { notify(error.message); }
+    });
     let startX = 0, startY = 0, deltaX = 0, dragging = false;
     card.addEventListener("pointerdown", event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
