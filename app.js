@@ -162,6 +162,43 @@ document.getElementById("login-form").addEventListener("submit", async event => 
   }
 });
 
+
+const DISCOVER_ENDPOINT = "https://hbmpbmywwapozrmwsvle.supabase.co/functions/v1/discover-profiles";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_5qTAO7rm_1cp4K2BkWc-vw_kDjqpC4f";
+async function discoverRequest(user, payload) {
+  const token = await user.getIdToken();
+  const response = await fetch(DISCOVER_ENDPOINT, {
+    method:"POST",
+    headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_PUBLIC_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.error || "Discover is temporarily unavailable.");
+  return result;
+}
+function renderDiscoverCards(profiles) {
+  const host = document.getElementById("discover-results");
+  if (!host) return;
+  if (!profiles.length) {
+    host.innerHTML = '<div class="discover-empty"><span>♡</span><h3>No profiles to show yet</h3><p>As more people choose to appear in Discover, you will find them here.</p></div>';
+    return;
+  }
+  host.innerHTML = profiles.map(person => {
+    const photos = Array.isArray(person.photo_urls) ? person.photo_urls : [];
+    const hero = person.main_photo_url || photos[0] || "";
+    const place = [person.city,person.country].filter(Boolean).join(", ");
+    const tags = [...(person.intentions || []), ...(person.interests || [])].slice(0,8);
+    return `<article class="discover-card">
+      <div class="discover-photo"><img src="${safeText(hero)}" alt="Profile photo of ${safeText(person.display_name)}" loading="lazy"><span class="discover-photo-count">${photos.length} photos</span></div>
+      <div class="discover-card-body"><div class="discover-name-row"><h3>${safeText(person.display_name)}</h3><span>${Number(person.age)||""}</span></div>
+      <p class="discover-location">${safeText(place || "Location not added")}</p>
+      <p class="discover-bio">${safeText(person.bio || "A WITH U member looking to make a connection.")}</p>
+      <div class="discover-tags">${tags.map(tag=>`<span>${safeText(tag)}</span>`).join("")}</div>
+      <div class="discover-thumbs">${photos.slice(0,6).map(url=>`<img src="${safeText(url)}" alt="Additional profile photo" loading="lazy">`).join("")}</div>
+      </div></article>`;
+  }).join("");
+}
+
 function safeText(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
@@ -200,7 +237,11 @@ async function showMemberHome(user) {
         <div class="profile-editor-actions"><p id="profile-status" class="profile-status" role="status" aria-live="polite"></p><button class="btn btn-primary btn-large" type="submit" id="save-profile">Save profile</button></div>
       </form>
       <section class="photo-next-step"><div class="photo-upload-copy"><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Add at least 3 clear photos so people can recognise you. JPG, PNG or WebP · Maximum 5 MB each.</p><span class="photo-requirement" id="photo-count">${(Array.isArray(profile.photoUrls)?profile.photoUrls.length:0)} / 3 minimum photos added</span><label class="photo-upload-button" for="profile-photo-input">＋ Choose photos</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p></div><div class="profile-photo-grid" id="profile-photo-grid">${(Array.isArray(profile.photoUrls)?profile.photoUrls:[]).map((url,index) => `<article class="profile-photo-card"><img src="${safeText(url)}" alt="Your profile photo" loading="lazy"><span class="photo-main-tag" ${(profile.mainPhotoUrl || profile.photoUrls?.[0])===url ? "" : "hidden"}>MAIN PHOTO</span><div class="photo-card-actions"><button type="button" data-photo-action="main" data-photo-index="${index}" ${(profile.mainPhotoUrl || profile.photoUrls?.[0])===url ? "disabled" : ""}>Set main</button><button type="button" class="photo-delete-action" data-photo-action="delete" data-photo-index="${index}" ${(profile.photoUrls||[]).length<=3 ? "disabled" : ""}>Delete</button></div></article>`).join("")}</div></section>
-      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
+      <section class="discover-control-panel">
+        <div><span class="eyebrow">STEP 3 · DISCOVER</span><h2>Your visibility</h2><p>Your profile stays private until you choose to publish it. Only your display name, age, location, bio, interests and selected photos appear.</p><span class="discover-visibility-state" id="discover-visibility-state">${profile.discoverable ? "Your profile is visible in Discover." : "Your profile is private."}</span></div>
+        <div class="discover-control-actions"><button type="button" class="btn btn-primary" id="toggle-discover">${profile.discoverable ? "Remove from Discover" : "Show me in Discover"}</button><button type="button" class="btn btn-soft" id="open-discover">Explore people</button></div>
+      </section>
+      <section class="discover-browser" id="discover-browser"><div class="discover-browser-head"><div><span class="eyebrow">MEET PEOPLE</span><h2>Discover</h2><p>Find people by shared interests and intentions.</p></div><button type="button" class="btn btn-soft" id="refresh-discover">Refresh</button></div><p class="discover-status" id="discover-status" role="status" aria-live="polite"></p><div class="discover-results" id="discover-results"><div class="discover-empty"><span>♡</span><h3>Ready when you are</h3><p>Choose Explore people to see members who have opted in.</p></div></div></section>\n      <p class="member-note">Your profile is saved privately to your account. It will not be discoverable until the required photo and safety features are ready. Matching, chat and calls are still under development.</p>
     </section>`;
   topActions.innerHTML = `<span class="member-top-email">${email}</span><button class="btn btn-ghost" id="member-logout">Log out</button>`;
   footer.hidden = true;
@@ -232,6 +273,13 @@ async function showMemberHome(user) {
         profileUpdatedAt: serverTimestamp()
       }, {merge:true});
       await updateProfile(user, {displayName:name});
+      profile.name = name;
+      profile.country = String(data.get("profileCountry") || "").trim();
+      profile.city = String(data.get("profileCity") || "").trim();
+      profile.bio = String(data.get("bio") || "").trim();
+      profile.intentions = intentions;
+      profile.interests = interests;
+      if (profile.discoverable) await discoverRequest(user, {action:"publish",profile:{...profile,dob:profile.dob}});
       status.textContent = "Your profile details have been saved.";
       status.classList.add("success");
       state.textContent = "Saved just now";
@@ -354,6 +402,65 @@ async function showMemberHome(user) {
       }
     }
     photoInput.disabled = false;
+  });
+  const visibilityState = document.getElementById("discover-visibility-state");
+  const visibilityButton = document.getElementById("toggle-discover");
+  const discoverStatus = document.getElementById("discover-status");
+  async function loadDiscover() {
+    discoverStatus.textContent = "Finding people…";
+    try {
+      const result = await discoverRequest(user,{action:"list"});
+      renderDiscoverCards(result.profiles || []);
+      discoverStatus.textContent = (result.profiles || []).length ? "Showing members who chose to appear in Discover." : "No profiles available yet.";
+    } catch(error) {
+      discoverStatus.textContent = error.message || "Could not load profiles.";
+    }
+  }
+  document.getElementById("open-discover").addEventListener("click", async () => {
+    document.getElementById("discover-browser").scrollIntoView({behavior:"smooth",block:"start"});
+    await loadDiscover();
+  });
+  document.getElementById("refresh-discover").addEventListener("click", loadDiscover);
+  visibilityButton.addEventListener("click", async () => {
+    visibilityButton.disabled = true;
+    visibilityButton.textContent = "Please wait…";
+    try {
+      if (profile.discoverable) {
+        await discoverRequest(user,{action:"unpublish"});
+        profile.discoverable = false;
+        await setDoc(doc(db,"users",user.uid),{discoverable:false,profileUpdatedAt:serverTimestamp()},{merge:true});
+        visibilityState.textContent = "Your profile is private.";
+        visibilityButton.textContent = "Show me in Discover";
+        notify("Your profile is now private.");
+      } else {
+        const photoUrls = Array.isArray(profile.photoUrls) ? profile.photoUrls : [];
+        if (photoUrls.length < 3) throw new Error("Add at least 3 photos before publishing your profile.");
+        const formData = new FormData(editor);
+        const freshProfile = {
+          ...profile,
+          name:String(formData.get("profileName")||"").trim(),
+          country:String(formData.get("profileCountry")||"").trim(),
+          city:String(formData.get("profileCity")||"").trim(),
+          bio:String(formData.get("bio")||"").trim(),
+          intentions:formData.getAll("intentions").map(String),
+          interests:formData.getAll("interests").map(String),
+          dob:profile.dob,
+          photoUrls,
+          mainPhotoUrl:profile.mainPhotoUrl || photoUrls[0]
+        };
+        await discoverRequest(user,{action:"publish",profile:freshProfile});
+        profile = {...profile,...freshProfile,discoverable:true};
+        await setDoc(doc(db,"users",user.uid),{discoverable:true,profileUpdatedAt:serverTimestamp()},{merge:true});
+        visibilityState.textContent = "Your profile is visible in Discover.";
+        visibilityButton.textContent = "Remove from Discover";
+        notify("Your profile is now visible in Discover.");
+      }
+    } catch(error) {
+      discoverStatus.textContent = error.message || "Could not update visibility.";
+      notify(error.message || "Could not update visibility.");
+    } finally {
+      visibilityButton.disabled = false;
+    }
   });
   document.getElementById("member-logout").addEventListener("click", async () => {
     await signOut(auth);
