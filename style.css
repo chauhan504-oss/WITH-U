@@ -364,3 +364,32 @@
 @media(max-width:650px){.swipe-safety-actions{margin-bottom:4px}.swipe-safety-actions button{font-size:10px;padding:4px 8px}}
 
 .swipe-extra-photos{pointer-events:auto}
+
+
+/* Mobile app-like account flow: edge-to-edge sheets and safe-area spacing */
+@media(max-width:560px){
+  html,body{min-height:100%;overscroll-behavior-y:contain}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .app-dialog{
+    width:100%;max-width:none;height:100%;max-height:100%;
+    min-height:100svh;margin:0;padding:calc(30px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+    border:0;border-radius:0;overscroll-behavior:contain;
+  }
+  .app-dialog form{width:100%;max-width:460px;margin:0 auto}
+  .dialog-close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:16px;width:42px;height:42px;border-radius:50%;background:#ffffff12;font-size:28px}
+  .app-dialog h2{font-size:25px;line-height:1.2;padding-right:28px}
+  .app-dialog .dialog-intro{font-size:13px;margin-bottom:18px}
+  .app-dialog label{font-size:12px;margin:12px 0}
+  .app-dialog input,.app-dialog select{min-height:48px;font-size:16px;padding:13px}
+  .app-dialog .btn-large{min-height:50px}
+  .app-dialog .dialog-switch{font-size:12px;text-align:center;padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:380px){
+  .topbar{padding-inline:12px}
+  .brand{gap:7px;font-size:16px}
+  .brand-mark{width:34px;height:34px}
+  .top-actions .btn{padding:10px 11px}
+  .hero h1{font-size:37px}
+  .swipe-card{height:calc(100svh - 225px);min-height:360px}
+  .swipe-actions{gap:22px}
+}
