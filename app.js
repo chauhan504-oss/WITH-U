@@ -234,7 +234,7 @@ async function showMemberHome(user) {
         </div>
         <div class="profile-choice-block"><h3>What kind of connection are you looking for?</h3><p>Select all that feel right. You can change these any time.</p><div class="profile-check-grid">${checkOptions(intentionOptions,selectedIntentions,"intentions")}</div></div>
         <div class="profile-choice-block"><h3>Your interests</h3><p>Choose a few things you enjoy.</p><div class="profile-check-grid">${checkOptions(interestOptions,selectedInterests,"interests")}</div></div>
-        <div class="profile-editor-actions"><p id="profile-status" class="profile-status" role="status" aria-live="polite"></p><button class="btn btn-primary btn-large" type="submit" id="save-profile">Save profile</button><button class="btn btn-soft btn-large" type="button" id="continue-discover" hidden>Continue to Discover ↗</button></div>
+        <div class="profile-editor-actions"><p id="profile-status" class="profile-status" role="status" aria-live="polite"></p><button class="btn btn-primary btn-large" type="submit" id="save-profile">Save profile</button></div>
       </form>
       <section class="photo-next-step"><div class="photo-upload-copy"><span class="eyebrow">STEP 2 · PROFILE PHOTOS</span><h2>Add your photos</h2><p>Add at least 3 clear photos so people can recognise you. JPG, PNG or WebP · Maximum 5 MB each.</p><span class="photo-requirement" id="photo-count">${(Array.isArray(profile.photoUrls)?profile.photoUrls.length:0)} / 3 minimum photos added</span><label class="photo-upload-button" for="profile-photo-input">＋ Choose photos</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p></div><div class="profile-photo-grid" id="profile-photo-grid">${(Array.isArray(profile.photoUrls)?profile.photoUrls:[]).map((url,index) => `<article class="profile-photo-card"><img src="${safeText(url)}" alt="Your profile photo" loading="lazy"><span class="photo-main-tag" ${(profile.mainPhotoUrl || profile.photoUrls?.[0])===url ? "" : "hidden"}>MAIN PHOTO</span><div class="photo-card-actions"><button type="button" data-photo-action="main" data-photo-index="${index}" ${(profile.mainPhotoUrl || profile.photoUrls?.[0])===url ? "disabled" : ""}>Set main</button><button type="button" class="photo-delete-action" data-photo-action="delete" data-photo-index="${index}" ${(profile.photoUrls||[]).length<=3 ? "disabled" : ""}>Delete</button></div></article>`).join("")}</div></section>
       <section class="discover-control-panel" id="discover-control-panel">
@@ -281,10 +281,11 @@ async function showMemberHome(user) {
       profile.interests = interests;
       if (profile.discoverable) await discoverRequest(user, {action:"publish",profile:{...profile,dob:profile.dob}});
       status.textContent = "Your profile details have been saved.";
-      document.getElementById("continue-discover").hidden = false;
       status.classList.add("success");
       state.textContent = "Saved just now";
-      notify("Profile details saved.");
+      notify("Profile details saved. Opening Discover…");
+      document.getElementById("discover-browser").scrollIntoView({behavior:"smooth",block:"start"});
+      await loadDiscover();
       const heading = document.querySelector(".member-welcome h1");
       if (heading) heading.textContent = "Welcome, " + name + "!";
       const avatar = document.querySelector(".member-avatar");
@@ -420,10 +421,6 @@ async function showMemberHome(user) {
       discoverStatus.textContent = error.message || "Could not load profiles.";
     }
   }
-  document.getElementById("continue-discover").addEventListener("click", async () => {
-    document.getElementById("discover-control-panel").scrollIntoView({behavior:"smooth",block:"start"});
-    discoverStatus.textContent = "Your profile is saved. Choose Show me in Discover when you are ready.";
-  });
   document.getElementById("open-discover").addEventListener("click", async () => {
     document.getElementById("discover-browser").scrollIntoView({behavior:"smooth",block:"start"});
     await loadDiscover();
