@@ -1,0 +1,2 @@
+[functions.upload-profile-photo]
+verify_jwt = false
