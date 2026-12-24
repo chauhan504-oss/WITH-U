@@ -183,22 +183,78 @@ function renderDiscoverCards(profiles) {
     host.innerHTML = '<div class="discover-empty"><span>♡</span><h3>No profiles to show yet</h3><p>As more people choose to appear in Discover, you will find them here.</p></div>';
     return;
   }
-  host.innerHTML = profiles.map(person => {
+  let current = 0;
+  const likedThisVisit = new Set();
+  const renderCurrent = () => {
+    if (current >= profiles.length) {
+      host.innerHTML = '<div class="discover-empty swipe-finished"><span>✦</span><h3>You are all caught up</h3><p>You have viewed everyone currently available. Come back later to meet more people.</p><button type="button" class="btn btn-soft" id="swipe-restart">View profiles again</button></div>';
+      document.getElementById("swipe-restart")?.addEventListener("click", () => { current = 0; renderCurrent(); });
+      return;
+    }
+    const person = profiles[current];
     const photos = Array.isArray(person.photo_urls) ? person.photo_urls : [];
     const hero = person.main_photo_url || photos[0] || "";
     const place = [person.city,person.country].filter(Boolean).join(", ");
-    const tags = [...(person.intentions || []), ...(person.interests || [])].slice(0,8);
-    return `<article class="discover-card">
-      <div class="discover-photo"><img src="${safeText(hero)}" alt="Profile photo of ${safeText(person.display_name)}" loading="lazy"><span class="discover-photo-count">${photos.length} photos</span></div>
-      <div class="discover-card-body"><div class="discover-name-row"><h3>${safeText(person.display_name)}</h3><span>${Number(person.age)||""}</span></div>
-      <p class="discover-location">${safeText(place || "Location not added")}</p>
-      <p class="discover-bio">${safeText(person.bio || "A WITH U member looking to make a connection.")}</p>
-      <div class="discover-tags">${tags.map(tag=>`<span>${safeText(tag)}</span>`).join("")}</div>
-      <div class="discover-thumbs">${photos.slice(0,6).map(url=>`<img src="${safeText(url)}" alt="Additional profile photo" loading="lazy">`).join("")}</div>
-      </div></article>`;
-  }).join("");
+    const tags = [...(person.intentions || []), ...(person.interests || [])].slice(0,5);
+    host.innerHTML = `
+      <div class="swipe-counter">${current + 1} of ${profiles.length} people</div>
+      <article class="swipe-card" id="active-swipe-card">
+        <img class="swipe-hero" src="${safeText(hero)}" alt="Profile photo of ${safeText(person.display_name)}" draggable="false">
+        <div class="swipe-photo-count">${photos.length} photos</div>
+        <div class="swipe-card-shade"></div>
+        <div class="swipe-profile-copy">
+          <div class="swipe-name-line"><h3>${safeText(person.display_name)}</h3><span>${Number(person.age)||""}</span></div>
+          <p class="swipe-location">⌖ ${safeText(place || "Location not added")}</p>
+          <p class="swipe-bio">${safeText(person.bio || "A WITH U member looking to make a connection.")}</p>
+          <div class="swipe-tags">${tags.map(tag=>`<span>${safeText(tag)}</span>`).join("")}</div>
+          <div class="swipe-extra-photos">${photos.slice(0,5).map(url=>`<img src="${safeText(url)}" alt="Additional profile photo" loading="lazy">`).join("")}</div>
+        </div>
+        <span class="swipe-stamp swipe-like-stamp">LIKE</span><span class="swipe-stamp swipe-pass-stamp">PASS</span>
+      </article>
+      <div class="swipe-actions">
+        <button type="button" class="swipe-action swipe-pass" id="swipe-pass" aria-label="Pass on profile">×</button>
+        <button type="button" class="swipe-action swipe-like" id="swipe-like" aria-label="Like profile">♥</button>
+      </div>
+      <p class="swipe-hint">Swipe right to like · Swipe left to pass</p>`;
+    const card = document.getElementById("active-swipe-card");
+    const finish = (liked) => {
+      if (liked) {
+        likedThisVisit.add(person.uid || person.user_id || person.display_name);
+        notify("Like noted for this visit. Mutual matching is coming soon.");
+      }
+      current++;
+      renderCurrent();
+    };
+    document.getElementById("swipe-pass").addEventListener("click", () => finish(false));
+    document.getElementById("swipe-like").addEventListener("click", () => finish(true));
+    let startX = 0, startY = 0, deltaX = 0, dragging = false;
+    card.addEventListener("pointerdown", event => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      startX = event.clientX; startY = event.clientY; deltaX = 0; dragging = true;
+      card.setPointerCapture?.(event.pointerId);
+    });
+    card.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      deltaX = event.clientX - startX;
+      const deltaY = event.clientY - startY;
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        card.style.transform = `translate(${deltaX}px,${Math.max(-12,Math.min(12,deltaX*.035))}px) rotate(${deltaX*.045}deg)`;
+        card.classList.toggle("drag-like",deltaX>35);
+        card.classList.toggle("drag-pass",deltaX< -35);
+      }
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (deltaX > 85) finish(true);
+      else if (deltaX < -85) finish(false);
+      else { card.style.transform = ""; card.classList.remove("drag-like","drag-pass"); }
+    };
+    card.addEventListener("pointerup",endDrag);
+    card.addEventListener("pointercancel",endDrag);
+  };
+  renderCurrent();
 }
-
 function safeText(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
