@@ -136,3 +136,14 @@
 .forgot-password{display:block;margin:-5px 0 15px auto;padding:4px 0;border:0;background:transparent;color:#bd65ad;font-size:12px;font-weight:700;cursor:pointer}
 .forgot-password:hover{text-decoration:underline}
 .forgot-password:disabled{opacity:.55;cursor:wait}
+
+
+/* WITH U profile photo uploader */
+.photo-upload-copy{flex:1;min-width:0}
+.photo-upload-button{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:12px 18px;border-radius:12px;background:#8b3f83;color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:transform .18s,background .18s}
+.photo-upload-button:hover{background:#71336c;transform:translateY(-1px)}
+.photo-upload-status{min-height:18px;margin:10px 0 0!important;color:#a43c65;font-size:12px!important}
+.photo-upload-status.success{color:#18794e}
+.profile-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(76px,112px));gap:10px;max-width:245px}
+.profile-photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid #eadfea;background:#f8f4f8}
+@media(max-width:650px){.photo-next-step{flex-direction:column}.photo-upload-copy{width:100%}.profile-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:none}.profile-photo-grid img{border-radius:12px}}
