@@ -33,6 +33,27 @@ Deno.serve(async (req) => {
     const uid = String(payload.sub || "");
     if (!uid || payload.firebase === undefined || payload.email_verified !== true) return json({ error: "Invalid or unverified account token." }, 401);
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+    const secretKey = secretKeys ? JSON.parse(secretKeys).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !secretKey) return json({ error: "Photo storage is not configured yet." }, 503);
+    const supabase = createClient(supabaseUrl, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    if (req.headers.get("content-type")?.includes("application/json")) {
+      const body = await req.json();
+      if (body.action !== "delete" || typeof body.path !== "string") return json({ error: "Invalid photo action." }, 400);
+      const path = body.path;
+      if (!path.startsWith(uid + "/") || path.includes("..") || path.startsWith("/")) return json({ error: "You can only delete your own photos." }, 403);
+      const { error } = await supabase.storage.from("profile-photos").remove([path]);
+      if (error) {
+        console.error("Storage delete failed", error.message);
+        return json({ error: "Could not delete this photo. Please try again." }, 500);
+      }
+      return json({ deleted: true });
+    }
+
     const form = await req.formData();
     const file = form.get("file");
     if (!(file instanceof File)) return json({ error: "Choose an image to upload." }, 400);
@@ -43,14 +64,6 @@ Deno.serve(async (req) => {
       return json({ error: "Each image must be no larger than 5 MB." }, 413);
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
-    const secretKey = secretKeys ? JSON.parse(secretKeys).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !secretKey) return json({ error: "Photo storage is not configured yet." }, 503);
-
-    const supabase = createClient(supabaseUrl, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
     const objectPath = `${uid}/${crypto.randomUUID()}.${extension}`;
     const { error } = await supabase.storage.from("profile-photos").upload(objectPath, file, {
