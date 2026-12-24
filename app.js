@@ -242,8 +242,8 @@ function renderDiscoverCards(profiles) {
         });
         if (liked && result.matched) {
           notify("IT'S A MATCH! You both liked each other.");
-          await loadMatches();
-          showMatchesView();
+          await window.withULoadMatches();
+          window.withUShowMatches();
         } else if (liked) {
           notify("Like sent!");
           current++;
@@ -537,6 +537,8 @@ async function showMemberHome(user) {
       if (match) await openChat(match);
     }));
   }
+  window.withULoadMatches = loadMatches;
+  window.withUShowMatches = showMatchesView;
   function showMatchesView() {
     document.getElementById("discover-results").hidden = true;
     document.getElementById("matches-screen").hidden = false;
