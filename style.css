@@ -320,3 +320,39 @@
  .swipe-like{width:64px;height:64px}
  .swipe-hint{font-size:9px;margin-bottom:5px}
 }
+
+
+/* WITH U matches and messaging */
+.matches-screen,.chat-screen{max-width:760px;margin:16px auto 0;padding:18px;background:#fff;border:1px solid #eee5ef;border-radius:20px}
+.matches-screen[hidden],.chat-screen[hidden]{display:none!important}
+.matches-heading h2{font:800 23px Manrope;color:#282033;margin:16px 0 4px}
+.matches-heading p{font-size:12px;color:#8a7e91;margin:0 0 15px}
+.matches-list{display:flex;flex-direction:column;gap:8px}
+.match-row{width:100%;display:flex;align-items:center;gap:12px;padding:11px;border:1px solid #eee7ef;border-radius:14px;background:#fff;text-align:left;cursor:pointer}
+.match-row>img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#f3edf4}
+.match-row>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.match-row b{font:700 14px Manrope;color:#282033}
+.match-row small{font-size:10px;color:#887c8e}
+.match-row i{font-style:normal;color:#a54c91;font-size:11px;font-weight:700}
+.chat-heading{display:flex;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid #eee7ef}
+#chat-person-title{font:800 16px Manrope;color:#282033}
+.chat-messages{height:min(52vh,470px);overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:16px 3px}
+.chat-bubble{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.chat-bubble small{display:block;margin-top:5px;font-size:9px;opacity:.7}
+.chat-bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#e85ca7,#9875e8);color:white;border-bottom-right-radius:5px}
+.chat-bubble.theirs{align-self:flex-start;background:#f3edf5;color:#30263a;border-bottom-left-radius:5px}
+.chat-empty{text-align:center;color:#93879a;font-size:12px;margin:auto}
+.chat-compose{display:flex;gap:8px;padding-top:12px;border-top:1px solid #eee7ef}
+.chat-compose input{min-width:0;flex:1;border:1px solid #e5dce8;border-radius:13px;padding:12px;font-size:14px;outline:none}
+.chat-compose input:focus{border-color:#c56bb2}
+.chat-compose .btn{padding:11px 16px}
+@media(max-width:650px){
+ .matches-screen,.chat-screen{width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;min-height:65vh}
+ .matches-heading h2{font-size:21px}
+ .match-row{padding:10px;gap:10px}
+ .match-row>img{width:50px;height:50px}
+ .match-row b{font-size:13px}
+ .chat-messages{height:calc(100svh - 310px);min-height:260px}
+ .chat-bubble{font-size:13px}
+ .chat-compose input{font-size:16px}
+}
