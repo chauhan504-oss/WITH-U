@@ -1,5 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+import { createClient } from "npm:@supabase/supabase-js@2.89.0";
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://chauhan504-oss.github.io",
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       audience: "with-u-cde23",
     });
     const uid = String(payload.sub || "");
-    if (!uid || payload.firebase === undefined) return json({ error: "Invalid account token." }, 401);
+    if (!uid || payload.firebase === undefined || payload.email_verified !== true) return json({ error: "Invalid or unverified account token." }, 401);
 
     const form = await req.formData();
     const file = form.get("file");
@@ -44,10 +44,11 @@ Deno.serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceKey) return json({ error: "Photo storage is not configured yet." }, 503);
+    const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+    const secretKey = secretKeys ? JSON.parse(secretKeys).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !secretKey) return json({ error: "Photo storage is not configured yet." }, 503);
 
-    const supabase = createClient(supabaseUrl, serviceKey, {
+    const supabase = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
