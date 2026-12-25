@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "icon": "./assets/icon.jpg",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.withu.app"
