@@ -105,8 +105,13 @@ Deno.serve(async (req) => {
       const { error } = await db.from("user_blocks").upsert({ blocker_id: uid, blocked_id: target }, { onConflict: "blocker_id,blocked_id" });
       if (error) throw error;
       const [a,b] = [uid,target].sort();
-      await db.from("matches").delete().eq("user_one",a).eq("user_two",b);
-      await db.from("profile_likes").delete().or("and(from_user_id.eq." + uid + ",to_user_id.eq." + target + "),and(from_user_id.eq." + target + ",to_user_id.eq." + uid + ")");
+      const { error: matchDeleteError } = await db.from("matches").delete().eq("user_one",a).eq("user_two",b);
+      if (matchDeleteError) throw matchDeleteError;
+      const pairFilter = "and(from_user_id.eq." + uid + ",to_user_id.eq." + target + "),and(from_user_id.eq." + target + ",to_user_id.eq." + uid + ")";
+      const { error: likesDeleteError } = await db.from("profile_likes").delete().or(pairFilter);
+      if (likesDeleteError) throw likesDeleteError;
+      const { error: passesDeleteError } = await db.from("profile_passes").delete().or(pairFilter);
+      if (passesDeleteError) throw passesDeleteError;
       return json({ blocked: true });
     }
 
