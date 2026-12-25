@@ -1,35 +1,49 @@
 # WITH U — Native mobile app
 
-This folder is the separate native Android and iOS application. The repository root remains the public information website hosted on GitHub Pages.
+This folder contains the separate native Android and iOS application. The repository root remains the public information website hosted on GitHub Pages.
 
-## Technology
+## Stack
 
-- Expo SDK 58 (stable) with React Native
-- TypeScript
-- Existing Firebase Authentication / Firestore user records
-- Existing Supabase Edge Functions and profile photo storage, after their native-app compatibility and security are verified
+- Expo SDK 58 (stable) + React Native 0.88 + TypeScript
+- Firebase Authentication with persistent native sessions
+- Cloud Firestore for member profile data
+- Existing Supabase Edge Function and `profile-photos` bucket for private, authenticated photo uploads
 - EAS Build for Android and iOS release builds
+
+## Current app flow
+
+1. Welcome screen with create-account and login options.
+2. Email/password registration or login.
+3. Email verification is required before onboarding.
+4. Profile setup runs one screen at a time: name, date of birth (18+), gender, country/city, lifestyle, interests, bio, photos (minimum 3), and connection intentions.
+5. The completed profile is saved to the existing Firestore `users/{uid}` record. Profiles remain undiscoverable until the member explicitly opts in (the discover module is a later phase).
+
+The app uses the same Firebase project and user collection as the current WITH U website. The Firebase web API key is a public client identifier; never place service-account credentials or Supabase secret/service-role keys in this folder.
 
 ## Local development
 
 1. Install Node.js 22.13 or newer.
-2. From this folder run `npm install`.
-3. Run `npx expo start` and use a development build or a compatible Expo Go version.
+2. Open a terminal in this folder and run `npm install`.
+3. Run `npx expo start` and open the project in a compatible development build.
+4. Run `npm run typecheck` to check TypeScript.
+
+Use `npx expo install --fix` if Expo reports package-version mismatches after installation.
+
+## Build
+
+- Android development/preview: `eas build --platform android --profile preview`
+- iOS development/preview: `eas build --platform ios --profile preview`
+- Store builds: `eas build --platform all --profile production`
+
+The EAS project must be linked to the owner's Expo account before building. Apple Developer and Google Play developer accounts are required for store submission.
 
 ## Product boundary
 
 - Public website: product information, how it works, safety, support, privacy, terms, and app-store download links only.
 - Mobile app: registration, email verification, step-by-step profile onboarding, discovery, likes, mutual matches, messaging, profile settings, blocking and reporting.
 
-## Build phases
+## Before release
 
-1. Native app foundation and design system.
-2. Firebase sign-up/login and email verification.
-3. One-screen-at-a-time profile onboarding with an 18+ age gate.
-4. Profile photo upload and preferences.
-5. Real-user discovery, likes and mutual matching.
-6. Chat, notifications, safety/reporting and account deletion.
-7. Privacy policy, terms, moderation operations, store assets and release testing.
-8. Google Play and Apple App Store submission.
+This is an in-progress app foundation, not a store-ready dating service. Before public release, finish discovery/matching/chat, push notifications, account deletion, privacy and terms pages, moderation/report review operations, safety testing, app icon and splash assets, store metadata, age-rating declarations, and production backend rules. Test photo upload and email verification on physical Android and iPhone devices. The current Supabase upload function must be deployed and configured with its server-side secret.
 
-Do not submit this starter shell to either store. Before release, configure the final app icon, splash assets, privacy disclosures, support URLs, store metadata, account deletion, moderation flows, and verified production backend rules. The iOS bundle identifier and Android application ID may need to be changed if they are already registered by another developer.
+The iOS bundle identifier and Android application ID may need to be changed if they are already registered by another developer.
