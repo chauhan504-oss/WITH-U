@@ -282,6 +282,31 @@ export default function App() {
     } catch(error:any) { Alert.alert("Could not open chat",error.message || "Please try again."); }
     finally { setMemberBusy(false); }
   }
+  async function refreshChat() {
+    if (!selectedMatch) return;
+    setMemberBusy(true);
+    try {
+      const result = await callApi("with-u-matching",{action:"messages",match_id:selectedMatch.id});
+      setMessages(Array.isArray(result.messages)?result.messages:[]);
+    } catch(error:any) { Alert.alert("Could not refresh messages",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+  async function startEditingProfile() {
+    setMemberBusy(true);
+    try {
+      if (discoverPublished) await callApi("discover-profiles",{action:"unpublish"});
+      await setDoc(doc(db,"users",user!.uid),{
+        profileComplete:false,discoverable:false,onboardingStep:0,
+        profileUpdatedAt:serverTimestamp()
+      },{merge:true});
+      setDiscoverPublished(false);
+      setMemberTab("home");
+      setStep(0);
+      patch("profileComplete",false);
+    } catch(error:any) { Alert.alert("Could not edit profile",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+
   async function sendChatMessage() {
     const message = draftMessage.trim();
     if (!message || !selectedMatch) return;
@@ -377,7 +402,7 @@ export default function App() {
                   <SecondaryButton title="Your Matches" onPress={async()=>{setMemberTab("matches");await loadMatches();}}/>
                   <SecondaryButton title="Hide my profile from Discover" onPress={unpublishProfile} disabled={memberBusy}/>
                 </> : <PrimaryButton title={memberBusy?"Publishing…":"Start discovering"} onPress={publishProfile} disabled={memberBusy}/>}
-                <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>
+                <SecondaryButton title="Edit my profile" onPress={startEditingProfile} disabled={memberBusy}/>
               </> : memberTab==="discover" ? <>
                 <Text style={styles.kicker}>MEET PEOPLE · YOUR CHOICE</Text>
                 <Text style={styles.title}>Discover</Text>
@@ -414,6 +439,7 @@ export default function App() {
                 <Text style={styles.kicker}>YOUR PRIVATE CONVERSATION</Text>
                 <Text style={styles.title}>{selectedMatch?.profile?.display_name || "Chat"}</Text>
                 <SecondaryButton title="Back to Matches" onPress={()=>setMemberTab("matches")}/>
+                <SecondaryButton title={memberBusy?"Refreshing…":"Refresh messages"} onPress={refreshChat} disabled={memberBusy}/>
                 <View style={styles.chatBox}>
                   <ScrollView style={{maxHeight:360}} contentContainerStyle={{gap:8}}>
                     {messages.map(m=><View key={String(m.id)} style={[styles.chatBubble,m.sender_id===user?.uid?styles.chatMine:styles.chatTheirs]}><Text style={styles.chatText}>{m.body}</Text></View>)}
