@@ -1,5 +1,5 @@
 import React from "react";
-import { SafeAreaView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Image, SafeAreaView, StatusBar, StyleSheet, Text, View } from "react-native";
 
 export default function App() {
   return (
@@ -7,7 +7,7 @@ export default function App() {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <View style={styles.page}>
         <View style={styles.brandRow}>
-          <View style={styles.mark}><Text style={styles.heart}>♡</Text></View>
+          <Image source={{ uri: "https://raw.githubusercontent.com/chauhan504-oss/WITH-U/main/with-u-icon.jpg" }} style={styles.logo} resizeMode="contain" />
           <Text style={styles.brand}>WITH <Text style={styles.brandAccent}>U</Text></Text>
         </View>
         <View style={styles.hero}>
@@ -30,8 +30,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#FFFFFF" },
   page: { flex: 1, paddingHorizontal: 28, paddingTop: 22, paddingBottom: 28, justifyContent: "space-between" },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  mark: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#F8EAF0", alignItems: "center", justifyContent: "center" },
-  heart: { color: "#C84D79", fontSize: 29, lineHeight: 34 },
+  logo: { width: 46, height: 46, borderRadius: 12 },
   brand: { color: "#172033", fontSize: 21, fontWeight: "800", letterSpacing: 1.2 },
   brandAccent: { color: "#C84D79" },
   hero: { marginTop: -30 },
