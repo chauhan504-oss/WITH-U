@@ -1,0 +1,95 @@
+
+/* WITH U — Tinder-inspired app shell */
+:root{--wu-pink:#ff70b5;--wu-purple:#9875e8;--wu-ink:#21172d}
+body{min-height:100dvh}
+button:disabled{opacity:.55;cursor:wait}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ff9acb;outline-offset:2px}
+.app-dialog{position:fixed}
+.app-dialog .auth-status{font-size:12px;line-height:1.5;color:#ffb5cb}
+.app-dialog .auth-status.success{color:#8ee6bc}
+.dialog-switch{color:#c8b9d0;font-size:12px}
+.dialog-switch button,.forgot-password{border:0;background:none;color:#ff9acb;font-weight:800;cursor:pointer;padding:4px}
+.forgot-password{display:block;margin:0 0 10px auto;font-size:11px}
+.member-home{padding-bottom:34px}
+.withu-bottom-nav{display:flex;align-items:center;justify-content:space-around;gap:4px;position:fixed;z-index:70;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border:1px solid #eee5f0;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #29143412;backdrop-filter:blur(18px)}
+.withu-bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border:0;border-radius:13px;background:transparent;color:#94879a;font-size:9px;font-weight:800;cursor:pointer}
+.withu-bottom-nav .wu-nav-icon{font-size:21px;line-height:1.1}
+.withu-bottom-nav button[aria-current=page]{color:#b84f9b;background:#fff0f8}
+body[data-signed-in=true] main{padding-bottom:95px}
+body[data-signed-in=true] .member-home.discover-mode{padding-bottom:0}
+body[data-signed-in=true] .member-home.discover-mode #discover-browser{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body[data-signed-in=true] .member-home.discover-mode #matches-screen,body[data-signed-in=true] .member-home.discover-mode #chat-screen{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(min-width:651px){
+ .withu-bottom-nav{position:sticky;left:auto;bottom:auto;transform:none;width:min(100%,760px);margin:18px auto 0;border:1px solid #eee5f0;border-radius:18px;padding:8px}
+ .withu-bottom-nav button{flex-direction:row;min-height:42px;font-size:11px}
+ .withu-bottom-nav .wu-nav-icon{font-size:17px}
+ body[data-signed-in=true] main{padding-bottom:25px}
+ body[data-signed-in=true] .member-home.discover-mode #discover-browser{padding-bottom:24px}
+}
+@media(max-width:650px){
+ html,body{width:100%;overflow-x:hidden}
+ body:not([data-signed-in=true]){background:#fff}
+ body:not([data-signed-in=true]) .topbar{height:64px;padding:0 18px;background:#fff;border-bottom:1px solid #f3edf3}
+ body:not([data-signed-in=true]) .brand{font-size:17px;color:#21172d}
+ body:not([data-signed-in=true]) .brand small{color:#9a8d9f}
+ body:not([data-signed-in=true]) .brand-mark{width:36px;height:36px}
+ body:not([data-signed-in=true]) .top-actions .btn-primary{border-radius:24px;padding:10px 15px}
+ body:not([data-signed-in=true]) .hero{display:flex;flex-direction:column;justify-content:center;gap:0;min-height:calc(100svh - 64px);padding:35px 22px 48px;text-align:center}
+ body:not([data-signed-in=true]) .hero-copy{width:100%}
+ body:not([data-signed-in=true]) .hero .eyebrow{font-size:10px;letter-spacing:2px}
+ body:not([data-signed-in=true]) .hero h1{font-size:clamp(39px,10vw,51px);line-height:1.08;letter-spacing:-2.1px;margin:18px 0 14px}
+ body:not([data-signed-in=true]) .hero-lead{font-size:14px;line-height:1.65;max-width:350px}
+ body:not([data-signed-in=true]) .hero-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:24px}
+ body:not([data-signed-in=true]) .hero-actions .btn{width:100%;min-height:52px;border-radius:28px;font-size:14px}
+ body:not([data-signed-in=true]) .trust-line{font-size:10px;line-height:1.5;margin-top:20px}
+ body:not([data-signed-in=true]) .hero-art{height:170px;width:100%;max-width:330px;transform:scale(.72);transform-origin:top center;margin:10px auto -45px}
+ body:not([data-signed-in=true]) .intent-section,body:not([data-signed-in=true]) .safety-strip,body:not([data-signed-in=true]) footer{display:none}
+ .app-dialog{width:100%;height:100%;max-height:100%;min-height:100svh;margin:0;padding:calc(34px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:linear-gradient(160deg,#21152f,#160f22 75%);overflow-y:auto}
+ .app-dialog form{max-width:440px;margin:0 auto}
+ .app-dialog h2{font-size:29px;letter-spacing:-.8px}
+ .app-dialog .dialog-intro{font-size:13px}
+ .app-dialog label{font-size:12px;margin:14px 0}
+ .app-dialog input,.app-dialog select{min-height:52px;border-radius:14px;font-size:16px;padding:14px;background:#120c1d}
+ .app-dialog .btn-large{min-height:54px;border-radius:28px}
+ .dialog-close{top:calc(12px + env(safe-area-inset-top));right:16px;width:42px;height:42px;border-radius:50%;background:#ffffff12}
+ .member-home{width:100%;padding:15px 14px calc(86px + env(safe-area-inset-bottom));background:#f8f6fa}
+ .member-welcome{padding:18px 16px;border-radius:20px;background:linear-gradient(130deg,#281a38,#4a2850);color:#fff}
+ .member-welcome h1{font-size:22px;line-height:1.2;margin:4px 0}
+ .member-welcome p{font-size:11px;color:#e3d5e9}
+ .member-welcome .eyebrow{font-size:9px}
+ .member-avatar{width:46px;height:46px;font-size:17px}
+ .member-panel,.profile-editor,.photo-next-step,.discover-control-panel{padding:15px;margin-top:12px;border-radius:18px;background:#fff;border:1px solid #eee7f0;box-shadow:0 5px 20px #27123808}
+ .member-panel h2{font-size:17px;margin:0 0 5px}
+ .member-panel p,.photo-next-step p,.discover-control-panel p{font-size:11px;line-height:1.5}
+ .profile-section-head{align-items:flex-start;gap:10px}
+ .profile-section-head h2,.photo-next-step h2,.discover-control-panel h2{font-size:20px}
+ .profile-save-state{font-size:9px}
+ .profile-fields{display:grid;grid-template-columns:1fr;gap:0}
+ .profile-fields label{font-size:12px}
+ .profile-fields input,.profile-fields textarea{width:100%;min-height:48px;border:1px solid #e9e1eb;border-radius:12px;padding:12px;background:#fff;color:#251a2d;font-size:16px}
+ .profile-choice-block{margin-top:19px}
+ .profile-choice-block h3{font-size:14px}
+ .profile-choice-block p{font-size:11px}
+ .profile-check-grid{grid-template-columns:1fr 1fr;gap:7px}
+ .profile-check{min-height:42px;padding:8px;border-radius:11px;font-size:10px}
+ .profile-editor-actions .btn{width:100%;min-height:50px;border-radius:15px}
+ .photo-next-step{display:block}
+ .photo-upload-button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px}
+ .profile-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .profile-photo-card{min-width:0;padding:5px}
+ .profile-photo-card img{width:100%;aspect-ratio:3/4;object-fit:cover}
+ .photo-card-actions{display:grid;grid-template-columns:1fr;gap:4px}
+ .photo-card-actions button{min-height:34px;font-size:9px;padding:5px 2px}
+ .discover-control-panel{display:block}
+ .discover-control-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+ .discover-control-actions .btn{min-width:0;min-height:45px;padding:8px;font-size:10px}
+ .member-note{font-size:10px;line-height:1.5;padding:0 4px}
+ .withu-bottom-nav{bottom:0;width:100%;border-radius:18px 18px 0 0;padding:7px 9px calc(7px + env(safe-area-inset-bottom))}
+ body[data-signed-in=true] .member-home.discover-mode{padding:0 0 calc(78px + env(safe-area-inset-bottom))}
+ body[data-signed-in=true] .member-home.discover-mode #discover-browser{inset:54px 0 calc(70px + env(safe-area-inset-bottom))!important;height:auto!important;min-height:0!important;padding:10px 12px 8px!important;overflow:hidden!important}
+ body[data-signed-in=true] .member-home.discover-mode .swipe-card{min-height:0!important}
+ body[data-signed-in=true] .member-home.discover-mode #matches-screen,body[data-signed-in=true] .member-home.discover-mode #chat-screen{inset:0 0 0!important;height:100%!important;padding:14px 14px calc(82px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+ body[data-signed-in=true] .member-home.discover-mode #chat-messages{height:calc(100svh - 300px);min-height:220px}
+ .toast{bottom:calc(82px + env(safe-area-inset-bottom));max-width:calc(100% - 30px);text-align:center}
+}
+@media(max-width:380px){body:not([data-signed-in=true]) .hero h1{font-size:37px}.member-home{padding-left:10px;padding-right:10px}.profile-check-grid{grid-template-columns:1fr 1fr}.withu-bottom-nav button{font-size:8px}}
