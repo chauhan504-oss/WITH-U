@@ -1,6 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initializeApp } from "firebase/app";
-import { getReactNativePersistence, initializeAuth } from "firebase/auth";
+import * as FirebaseAuth from "firebase/auth";
+import { initializeAuth } from "firebase/auth";
+
+// Firebase exposes this persistence adapter in its React Native runtime entry.
+const getReactNativePersistence = (FirebaseAuth as any).getReactNativePersistence;
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
