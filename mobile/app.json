@@ -14,12 +14,10 @@
     "android": {
       "package": "com.withu.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.jpg",
         "backgroundColor": "#FFFFFF"
       }
     },
     "splash": {
-      "image": "./assets/icon.jpg",
       "backgroundColor": "#FFFFFF",
       "resizeMode": "contain"
     },
