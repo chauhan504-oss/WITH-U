@@ -185,7 +185,8 @@ export default function App() {
     if (picker.canceled) return;
     setPhotoBusy(true); setMessage("");
     try {
-      const remaining = 6-profile.photoUrls.length;
+      const uploadedUrls = [...profile.photoUrls];
+      const remaining = 6-uploadedUrls.length;
       for (const asset of picker.assets.slice(0,remaining)) {
         const token = await user.getIdToken(true);
         const form = new FormData();
@@ -201,10 +202,11 @@ export default function App() {
         });
         const result = await response.json();
         if (!response.ok || !result.publicUrl) throw new Error(result.error || "Photo upload failed.");
-        setProfile(old=>({...old,photoUrls:[...old.photoUrls,result.publicUrl]}));
+        uploadedUrls.push(result.publicUrl);
+        setProfile(old=>({...old,photoUrls:[...uploadedUrls]}));
         await setDoc(doc(db,"users",user.uid),{
-          photoUrls:[...profile.photoUrls,result.publicUrl],
-          mainPhotoUrl:profile.mainPhotoUrl || result.publicUrl,
+          photoUrls:[...uploadedUrls],
+          mainPhotoUrl:profile.mainPhotoUrl || uploadedUrls[0],
           profileUpdatedAt:serverTimestamp()
         },{merge:true});
       }
@@ -242,6 +244,7 @@ export default function App() {
                 <SecondaryButton title="Log in" onPress={()=>setMode("login")}/>
               </>}
               <Text style={styles.ageNote}>A welcoming space for adults aged 18+</Text>
+              <TouchableOpacity onPress={()=>setShowSamples(true)} style={styles.switch}><Text style={styles.switchText}>Preview 10 sample profiles</Text></TouchableOpacity>
               {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           )) : !verified ? (
