@@ -37,7 +37,11 @@ Do not distribute a public APK or submit the app to either store until these che
 - [ ] Edit a published profile and confirm it is unpublished before editing.
 - [ ] Confirm public profile fields never include email or full date of birth.
 - [ ] Test photo upload limits, invalid file types, and photo ownership checks.
-- [ ] Account deletion and photo deletion are not yet available in the app; do not launch until implemented and tested.
+- [ ] Delete one of a member's photos; confirm it disappears from Storage and Firestore and the profile is unpublished for review.
+- [ ] Confirm the app prevents deleting below the required three-photo minimum.
+- [ ] Using a disposable test account only, reauthenticate and delete the account; confirm its Firebase profile, Discover entry, likes, passes, matches, messages, blocks, reports, and Storage photos are removed.
+- [ ] Confirm a wrong password or expired session does not start account deletion.
+- [ ] Confirm account deletion does not affect the other member's unrelated profile or conversations.
 
 ## Device and release checks
 - [ ] Test on a physical Android device, including slow network and app restart.
