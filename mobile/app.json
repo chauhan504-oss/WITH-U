@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "WITH U",
+    "slug": "with-u",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.withu.app"
+    },
+    "android": {
+      "package": "com.withu.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "splash": {
+      "backgroundColor": "#FFFFFF",
+      "resizeMode": "contain"
+    }
+  }
+}
