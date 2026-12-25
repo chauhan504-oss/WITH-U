@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
 
     if (body.action === "like" || body.action === "pass") {
       if (!target || target === uid) return json({ error: "Invalid profile." }, 400);
+      const { data: ownProfile, error: ownProfileError } = await db.from("discover_profiles").select("user_id").eq("user_id", uid).maybeSingle();
+      if (ownProfileError) throw ownProfileError;
+      if (!ownProfile) return json({ error: "Publish your completed profile before liking other members." }, 403);
       if (await blockedBetween(target)) return json({ error: "This profile is unavailable." }, 404);
       const { data: profile, error: profileError } = await db.from("discover_profiles").select("user_id").eq("user_id", target).maybeSingle();
       if (profileError) throw profileError;
