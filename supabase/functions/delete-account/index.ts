@@ -26,6 +26,14 @@ Deno.serve(async (req) => {
     if (!uid || payload.firebase === undefined || payload.email_verified !== true) {
       return json({ error: "A verified account is required." }, 401);
     }
+
+    // Destructive account erasure requires a recent Firebase reauthentication.
+    const authTime = Number(payload.auth_time || 0);
+    const now = Math.floor(Date.now() / 1000);
+    if (!authTime || authTime > now + 60 || now - authTime > 5 * 60) {
+      return json({ error: "For your security, sign in again before deleting your account." }, 401);
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
     const secretKey = secretKeys ? JSON.parse(secretKeys).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -42,6 +50,7 @@ Deno.serve(async (req) => {
       const { error } = await db.from("match_messages").delete().in("match_id", matchIds);
       if (error) throw error;
     }
+
     const deletions = await Promise.all([
       db.from("matches").delete().or("user_one.eq." + uid + ",user_two.eq." + uid),
       db.from("profile_likes").delete().or("from_user_id.eq." + uid + ",to_user_id.eq." + uid),
@@ -54,15 +63,22 @@ Deno.serve(async (req) => {
     const failed = deletions.find((result: any) => result.error);
     if (failed?.error) throw failed.error;
 
-    const { data: objects, error: listError } = await db.storage.from("profile-photos")
-      .list(uid, { limit: 1000, offset: 0 });
-    if (listError) throw listError;
-    const paths = (objects || []).filter((item: any) => item.name && item.id)
-      .map((item: any) => uid + "/" + item.name);
-    if (paths.length) {
-      const { error } = await db.storage.from("profile-photos").remove(paths);
+    // Paginate so accounts with more than 1,000 stored images are not left partially erased.
+    const storage = db.storage.from("profile-photos");
+    const paths: string[] = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: objects, error } = await storage.list(uid, { limit: pageSize, offset });
+      if (error) throw error;
+      const page = objects || [];
+      paths.push(...page.filter((item: any) => item.name && item.id).map((item: any) => uid + "/" + item.name));
+      if (page.length < pageSize) break;
+    }
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await storage.remove(paths.slice(i, i + 100));
       if (error) throw error;
     }
+
     return json({ deleted: true, removedPhotos: paths.length });
   } catch (error) {
     console.error("WITH U account deletion failed", error);
