@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform,
+  ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, StatusBar,
   SafeAreaView, ScrollView, StyleSheet, Text, TextInput,
   TouchableOpacity, View
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { StatusBar } from "expo-status-bar";
 import {
   createUserWithEmailAndPassword, onAuthStateChanged, reload,
   sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile,
@@ -216,7 +215,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark"/>
+      <StatusBar barStyle="dark-content"/>
       <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==="ios"?"padding":undefined}>
         <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
           <View style={styles.brandRow}>
