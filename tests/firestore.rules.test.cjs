@@ -38,6 +38,35 @@ async function main() {
     await assertSucceeds(setDoc(doc(verified, "users/user-a"), profile));
     await assertSucceeds(getDoc(doc(verified, "users/user-a")));
 
+    const completeProfile = {
+      ...profile,
+      profileComplete: true,
+      onboardingStep: 9,
+      photoUrls: [
+        "https://example.com/photo-1.jpg",
+        "https://example.com/photo-2.jpg",
+        "https://example.com/photo-3.jpg"
+      ],
+      mainPhotoUrl: "https://example.com/photo-1.jpg"
+    };
+    await assertSucceeds(setDoc(doc(verified, "users/user-a"), completeProfile));
+
+    await assertFails(setDoc(doc(verified, "users/user-a"), {
+      ...completeProfile, age: 17
+    }));
+    const missingAge = { ...completeProfile };
+    delete missingAge.age;
+    await assertFails(setDoc(doc(verified, "users/user-a"), missingAge));
+    await assertFails(setDoc(doc(verified, "users/user-a"), {
+      ...profile, admin: true
+    }));
+    await assertFails(setDoc(doc(verified, "users/user-a"), {
+      ...profile, photoUrls: Array(7).fill("https://example.com/photo.jpg")
+    }));
+    await assertFails(setDoc(doc(verified, "users/user-a"), {
+      ...profile, bio: "x".repeat(501)
+    }));
+
     const otherUser = env.authenticatedContext("user-b", {
       email: "b@example.com",
       email_verified: true
@@ -53,16 +82,12 @@ async function main() {
       ...profile, uid: "user-c", email: "c@example.com"
     }));
 
-    const attemptPublic = env.authenticatedContext("user-a", {
-      email: "a@example.com",
-      email_verified: true
-    }).firestore();
-    await assertFails(setDoc(doc(attemptPublic, "users/user-a"), {
+    await assertFails(setDoc(doc(verified, "users/user-a"), {
       ...profile, discoverable: true
     }, { merge: true }));
     await assertFails(getDoc(doc(verified, "matches/match-1")));
 
-    console.log("PASS: own profile access, private user listing, email verification, discoverability lock, and closed match collection.");
+    console.log("PASS: own profile access, complete adult profile requirements, field allowlist, photo/bio limits, private listing, email verification, discoverability lock, and closed match collection.");
   } finally {
     await env.cleanup();
   }
