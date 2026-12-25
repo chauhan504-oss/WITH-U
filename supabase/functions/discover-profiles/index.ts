@@ -72,8 +72,21 @@ Deno.serve(async (req) => {
     if (body.action === "publish") {
       const p = body.profile || {};
       const photos = Array.isArray(p.photoUrls) ? p.photoUrls.slice(0, 6) : [];
+      const dob = String(p.dob || "");
+      const name = String(p.name || "").trim();
+      const country = String(p.country || "").trim();
+      const city = String(p.city || "").trim();
+      const intentions = Array.isArray(p.intentions) ? p.intentions : [];
+      if (name.length < 2 || name.length > 80 || !country || country.length > 80 || !city || city.length > 80) {
+        return json({ error: "Complete your name, country and city before publishing." }, 400);
+      }
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob) || ageFromDate(dob) < 18) {
+        return json({ error: "Only adults aged 18 and above can appear in Discover." }, 403);
+      }
+      if (intentions.length < 1 || intentions.length > 8) {
+        return json({ error: "Choose at least one connection intention before publishing." }, 400);
+      }
       if (photos.length < 3) return json({ error: "Add at least 3 photos before appearing in Discover." }, 400);
-      if (!p.dob || ageFromDate(String(p.dob)) < 18) return json({ error: "Only adult profiles can appear in Discover." }, 403);
       const validPhotos = photos.every((url: string) => {
         try {
           const parsed = new URL(url);
@@ -84,12 +97,12 @@ Deno.serve(async (req) => {
       const mainPhoto = photos.includes(p.mainPhotoUrl) ? p.mainPhotoUrl : photos[0];
       const row = {
         user_id: uid,
-        display_name: String(p.name || "").trim().slice(0, 80) || "WITH U member",
+        display_name: name.slice(0, 80),
         age: ageFromDate(String(p.dob)),
-        country: String(p.country || "").trim().slice(0, 80),
-        city: String(p.city || "").trim().slice(0, 80),
+        country: country.slice(0, 80),
+        city: city.slice(0, 80),
         bio: String(p.bio || "").trim().slice(0, 500),
-        intentions: Array.isArray(p.intentions) ? p.intentions.slice(0, 8).map((v: unknown) => String(v).slice(0, 60)) : [],
+        intentions: intentions.slice(0, 8).map((v: unknown) => String(v).slice(0, 60)),
         interests: Array.isArray(p.interests) ? p.interests.slice(0, 11).map((v: unknown) => String(v).slice(0, 60)) : [],
         photo_urls: photos,
         main_photo_url: mainPhoto,
