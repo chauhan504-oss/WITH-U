@@ -60,14 +60,14 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install --non-interactive
 
-      - name: Build installable debug APK
+      - name: Build standalone release APK with embedded JavaScript bundle
         working-directory: mobile/android
-        run: bash ./gradlew --no-daemon assembleDebug
+        run: bash ./gradlew --no-daemon assembleRelease
 
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
           name: with-u-android-test-apk
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
