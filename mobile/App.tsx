@@ -241,7 +241,8 @@ export default function App() {
                 <PrimaryButton title="Create account" onPress={()=>setMode("signup")}/>
                 <SecondaryButton title="Log in" onPress={()=>setMode("login")}/>
               </>}
-              <Text style={styles.ageNote}>A welcoming space for adults aged 18+</Text>\n              {!!message && <Text style={styles.message}>{message}</Text>}
+              <Text style={styles.ageNote}>A welcoming space for adults aged 18+</Text>
+              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           )) : !verified ? (
             <View style={styles.content}>
@@ -250,7 +251,8 @@ export default function App() {
               <Text style={styles.body}>We sent a verification link to {user.email}. Open that email, tap the link, then return to WITH U.</Text>
               <PrimaryButton title="I've verified my email" onPress={checkVerification} disabled={busy}/>
               <SecondaryButton title="Resend verification email" onPress={resendVerification} disabled={busy}/>
-              <TouchableOpacity onPress={()=>signOut(auth)} style={styles.switch}><Text style={styles.switchText}>Use another account</Text></TouchableOpacity>\n              {!!message && <Text style={styles.message}>{message}</Text>}
+              <TouchableOpacity onPress={()=>signOut(auth)} style={styles.switch}><Text style={styles.switchText}>Use another account</Text></TouchableOpacity>
+              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           ) : profile.profileComplete ? (
             <View style={styles.content}>
@@ -258,7 +260,8 @@ export default function App() {
               <Text style={styles.title}>You're all set, {profile.name}!</Text>
               <Text style={styles.body}>Your profile is complete. Discover, matching and messaging will be enabled as the next app modules are connected.</Text>
               <View style={styles.completion}><Text style={styles.completionIcon}>✓</Text><Text style={styles.completionText}>Profile complete</Text></View>
-              <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>\n              {!!message && <Text style={styles.message}>{message}</Text>}
+              <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>
+              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           ) : (
             <View style={styles.content}>
@@ -372,5 +375,6 @@ const styles = StyleSheet.create({
   completion:{backgroundColor:"#F0F8F4",borderRadius:16,padding:18,flexDirection:"row",alignItems:"center",gap:12,marginVertical:20},
   completionIcon:{width:32,height:32,textAlign:"center",textAlignVertical:"center",backgroundColor:"#D9F0E2",color:"#26764B",borderRadius:16,fontWeight:"900",fontSize:20,overflow:"hidden"},
   completionText:{fontSize:15,fontWeight:"800",color:"#26764B"},
-  footer:{textAlign:"center",fontSize:10,letterSpacing:1.5,color:"#B3BAC5",marginTop:44},\n  sampleNotice:{backgroundColor:"#FFF3D8",padding:12,borderRadius:12,marginBottom:12,alignItems:"center"},sampleNoticeText:{fontSize:11,fontWeight:"900",letterSpacing:1,color:"#8A5A12"},sampleCard:{flexDirection:"row",gap:13,padding:14,borderWidth:1,borderColor:"#ECEEF2",borderRadius:16,marginBottom:11,backgroundColor:"#FBFCFE"},sampleAvatar:{width:52,height:52,borderRadius:26,backgroundColor:"#FCECF2",alignItems:"center",justifyContent:"center"},sampleInitial:{fontSize:23,fontWeight:"800",color:"#A33D65"},sampleName:{fontSize:16,fontWeight:"800",color:"#172033"},sampleMeta:{fontSize:12,color:"#8791A1",marginTop:2},sampleBio:{fontSize:13,color:"#4E596B",lineHeight:19,marginTop:7},sampleTags:{fontSize:12,color:"#A33D65",fontWeight:"700",marginTop:6},sampleIntent:{fontSize:11,color:"#8791A1",marginTop:4}
+  footer:{textAlign:"center",fontSize:10,letterSpacing:1.5,color:"#B3BAC5",marginTop:44},
+  sampleNotice:{backgroundColor:"#FFF3D8",padding:12,borderRadius:12,marginBottom:12,alignItems:"center"},sampleNoticeText:{fontSize:11,fontWeight:"900",letterSpacing:1,color:"#8A5A12"},sampleCard:{flexDirection:"row",gap:13,padding:14,borderWidth:1,borderColor:"#ECEEF2",borderRadius:16,marginBottom:11,backgroundColor:"#FBFCFE"},sampleAvatar:{width:52,height:52,borderRadius:26,backgroundColor:"#FCECF2",alignItems:"center",justifyContent:"center"},sampleInitial:{fontSize:23,fontWeight:"800",color:"#A33D65"},sampleName:{fontSize:16,fontWeight:"800",color:"#172033"},sampleMeta:{fontSize:12,color:"#8791A1",marginTop:2},sampleBio:{fontSize:13,color:"#4E596B",lineHeight:19,marginTop:7},sampleTags:{fontSize:12,color:"#A33D65",fontWeight:"700",marginTop:6},sampleIntent:{fontSize:11,color:"#8791A1",marginTop:4}
 });
