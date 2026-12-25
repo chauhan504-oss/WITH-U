@@ -56,9 +56,10 @@ Deno.serve(async (req) => {
         supabase.from("discover_profiles").select("user_id").eq("user_id", uid).maybeSingle()
       ]);
       if (error || ownError) throw error || ownError;
+      if (!ownProfile) return json({ profiles: [], published: false });
       return json({
         profiles: (data || []).filter((p: any) => !excluded.has(p.user_id)).slice(0,60),
-        published: !!ownProfile
+        published: true
       });
     }
 
