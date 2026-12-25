@@ -93,3 +93,5 @@ body[data-signed-in=true] .member-home.discover-mode #matches-screen,body[data-s
  .toast{bottom:calc(82px + env(safe-area-inset-bottom));max-width:calc(100% - 30px);text-align:center}
 }
 @media(max-width:380px){body:not([data-signed-in=true]) .hero h1{font-size:37px}.member-home{padding-left:10px;padding-right:10px}.profile-check-grid{grid-template-columns:1fr 1fr}.withu-bottom-nav button{font-size:8px}}
+
+@media(max-width:650px){body[data-signed-in=true] .member-home.discover-mode>.withu-bottom-nav{display:flex!important}}
