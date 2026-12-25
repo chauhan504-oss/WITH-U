@@ -22,47 +22,6 @@ service cloud.firestore {
         && data.email == request.auth.token.email
         && data.discoverable == false
         && data.profileComplete is bool
-        && (!data.profileComplete || (
-          'age' in data && data.age is int && data.age >= 18 && data.age <= 120
-          && 'dob' in data && data.dob is string && data.dob.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}
-        && data.onboardingStep >= 0
-        && data.onboardingStep <= 9
-        && (!('name' in data) || data.name is string)
-        && (!('dob' in data) || data.dob is string)
-        && (!('gender' in data) || data.gender is string)
-        && (!('country' in data) || data.country is string)
-        && (!('city' in data) || data.city is string)
-        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 500))
-        && (!('habits' in data) || (data.habits is list && data.habits.size() <= 20))
-        && (!('interests' in data) || (data.interests is list && data.interests.size() <= 30))
-        && (!('intentions' in data) || (data.intentions is list && data.intentions.size() <= 10))
-        && (!('photoUrls' in data) || (data.photoUrls is list && data.photoUrls.size() <= 6))
-        && (!('mainPhotoUrl' in data) || data.mainPhotoUrl is string)
-        && (!('age' in data) || (data.age is int && data.age >= 18 && data.age <= 120));
-    }
-
-    match /users/{uid} {
-      allow get: if ownsUser(uid);
-      allow list: if false;
-      allow create, update: if ownsUser(uid) && validUserDocument(uid);
-      allow delete: if ownsUser(uid);
-    }
-
-    // Discovery, likes, matches, chats, reports and blocks stay closed until
-    // their server-authorized workflows and rules are implemented and tested.
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
-          && 'name' in data && data.name is string && data.name.size() >= 2
-          && 'gender' in data && data.gender is string && data.gender.size() > 0
-          && 'country' in data && data.country is string && data.country.size() > 0
-          && 'city' in data && data.city is string && data.city.size() > 0
-          && 'photoUrls' in data && data.photoUrls is list && data.photoUrls.size() >= 3
-          && 'intentions' in data && data.intentions is list && data.intentions.size() > 0
-        ))
         && data.onboardingStep is int
         && data.onboardingStep >= 0
         && data.onboardingStep <= 9
@@ -77,7 +36,20 @@ service cloud.firestore {
         && (!('intentions' in data) || (data.intentions is list && data.intentions.size() <= 10))
         && (!('photoUrls' in data) || (data.photoUrls is list && data.photoUrls.size() <= 6))
         && (!('mainPhotoUrl' in data) || data.mainPhotoUrl is string)
-        && (!('age' in data) || (data.age is int && data.age >= 18 && data.age <= 120));
+        && (!('age' in data) || (data.age is int && data.age >= 18 && data.age <= 120))
+        && (!data.profileComplete || (
+          'age' in data && data.age is int && data.age >= 18 && data.age <= 120
+          && 'dob' in data && data.dob is string
+          && data.dob.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && 'name' in data && data.name is string && data.name.size() >= 2
+          && 'gender' in data && data.gender is string && data.gender.size() > 0
+          && 'country' in data && data.country is string && data.country.size() > 0
+          && 'city' in data && data.city is string && data.city.size() > 0
+          && 'photoUrls' in data && data.photoUrls is list
+          && data.photoUrls.size() >= 3 && data.photoUrls.size() <= 6
+          && 'intentions' in data && data.intentions is list
+          && data.intentions.size() > 0 && data.intentions.size() <= 10
+        ));
     }
 
     match /users/{uid} {
@@ -87,8 +59,8 @@ service cloud.firestore {
       allow delete: if ownsUser(uid);
     }
 
-    // Discovery, likes, matches, chats, reports and blocks stay closed until
-    // their server-authorized workflows and rules are implemented and tested.
+    // Discovery, likes, matches, chats, reports and blocks stay closed in
+    // Firestore. Their authorized access is handled by server-side functions.
     match /{document=**} {
       allow read, write: if false;
     }
