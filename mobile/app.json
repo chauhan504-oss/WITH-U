@@ -19,6 +19,16 @@
     "splash": {
       "backgroundColor": "#FFFFFF",
       "resizeMode": "contain"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "WITH U uses your selected photos for your profile.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
