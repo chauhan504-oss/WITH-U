@@ -64,6 +64,7 @@ export default function App() {
   const [message,setMessage] = useState("");
   const [step,setStep] = useState(0);
   const [photoBusy,setPhotoBusy] = useState(false);
+  const [showSamples,setShowSamples] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, async current => {
     setUser(current);
@@ -224,7 +225,7 @@ export default function App() {
             {user ? <TouchableOpacity onPress={()=>signOut(auth)}><Text style={styles.logout}>Log out</Text></TouchableOpacity>:null}
           </View>
 
-          {!user ? (
+          {!user ? (showSamples ? <SampleProfiles onBack={()=>setShowSamples(false)}/> : (
             <View style={styles.content}>
               <Text style={styles.kicker}>MEET · TALK · CONNECT</Text>
               <Text style={styles.title}>{mode==="welcome"?"Your people.\nYour kind of connection.":mode==="signup"?"Create your account":"Welcome back"}</Text>
@@ -242,7 +243,7 @@ export default function App() {
               </>}
               <Text style={styles.ageNote}>A welcoming space for adults aged 18+</Text>\n              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
-          ) : !verified ? (
+          )) : !verified ? (
             <View style={styles.content}>
               <Text style={styles.kicker}>ONE QUICK SECURITY STEP</Text>
               <Text style={styles.title}>Verify your email</Text>
@@ -292,6 +293,41 @@ export default function App() {
   );
 }
 
+const sampleProfiles = [
+  {name:"Aarav",age:27,gender:"Man",city:"Kathmandu",country:"Nepal",bio:"Weekend hikes, good coffee and meaningful conversations.",interests:["Hiking","Travel","Photography"],intentions:["Friendship","Travel Companion"]},
+  {name:"Sofia",age:25,gender:"Woman",city:"Lisbon",country:"Portugal",bio:"Love discovering little cafés, music and new cultures.",interests:["Music","Food","Culture"],intentions:["Friendship","Serious Relationship"]},
+  {name:"Daniel",age:29,gender:"Man",city:"Nairobi",country:"Kenya",bio:"Fitness, football and exploring new places.",interests:["Fitness","Travel","Sports"],intentions:["Friendship","Activity Partner"]},
+  {name:"Maya",age:24,gender:"Woman",city:"Pokhara",country:"Nepal",bio:"Nature lover who enjoys lakeside walks and books.",interests:["Reading","Nature","Travel"],intentions:["Friendship","Travel Companion"]},
+  {name:"Lucas",age:28,gender:"Man",city:"São Paulo",country:"Brazil",bio:"Creative mind, movie nights and spontaneous trips.",interests:["Movies","Art","Travel"],intentions:["Friendship","Dating"]},
+  {name:"Amara",age:26,gender:"Woman",city:"Accra",country:"Ghana",bio:"Language exchange, dancing and trying new food.",interests:["Dance","Food","Languages"],intentions:["Friendship","Language Exchange"]},
+  {name:"Kenji",age:30,gender:"Man",city:"Osaka",country:"Japan",bio:"Tech enthusiast, street photography and ramen fan.",interests:["Technology","Photography","Food"],intentions:["Friendship","Activity Partner"]},
+  {name:"Elena",age:27,gender:"Woman",city:"Barcelona",country:"Spain",bio:"Beach sunsets, art galleries and thoughtful chats.",interests:["Art","Culture","Music"],intentions:["Friendship","Serious Relationship"]},
+  {name:"Noah",age:26,gender:"Man",city:"Melbourne",country:"Australia",bio:"Outdoor adventures, coffee and live music.",interests:["Hiking","Coffee","Music"],intentions:["Friendship","Travel Companion"]},
+  {name:"Priya",age:28,gender:"Woman",city:"Delhi",country:"India",bio:"Dancing, cooking and learning about different cultures.",interests:["Cooking","Dance","Culture"],intentions:["Friendship","Dating"]}
+];
+
+function SampleProfiles({onBack}:{onBack:()=>void}) {
+  return <View style={styles.content}>
+    <Text style={styles.kicker}>APP PREVIEW · TEST DATA ONLY</Text>
+    <Text style={styles.title}>10 sample profiles</Text>
+    <Text style={styles.body}>These are fictional examples for interface testing. They are not real members and are never saved to the user database.</Text>
+    <View style={styles.sampleNotice}><Text style={styles.sampleNoticeText}>DEMO ONLY · NOT REAL PEOPLE</Text></View>
+    <ScrollView style={{maxHeight:560}} nestedScrollEnabled>
+      {sampleProfiles.map((p,i)=><View key={p.name} style={styles.sampleCard}>
+        <View style={styles.sampleAvatar}><Text style={styles.sampleInitial}>{p.name[0]}</Text></View>
+        <View style={{flex:1}}>
+          <Text style={styles.sampleName}>{p.name}, {p.age}</Text>
+          <Text style={styles.sampleMeta}>{p.city}, {p.country} · {p.gender}</Text>
+          <Text style={styles.sampleBio}>{p.bio}</Text>
+          <Text style={styles.sampleTags}>{p.interests.join(" · ")}</Text>
+          <Text style={styles.sampleIntent}>{p.intentions.join("  /  ")}</Text>
+        </View>
+      </View>)}
+    </ScrollView>
+    <SecondaryButton title="Back to welcome" onPress={onBack}/>
+  </View>;
+}
+
 function toggle(items:string[],value:string) { return items.includes(value)?items.filter(item=>item!==value):[...items,value]; }
 function PrimaryButton({title,onPress,disabled=false}:{title:string;onPress:()=>void;disabled?:boolean}) {
   return <TouchableOpacity onPress={onPress} disabled={disabled} style={[styles.primary,disabled&&styles.disabled]}><Text style={styles.primaryText}>{title}</Text></TouchableOpacity>;
@@ -336,5 +372,5 @@ const styles = StyleSheet.create({
   completion:{backgroundColor:"#F0F8F4",borderRadius:16,padding:18,flexDirection:"row",alignItems:"center",gap:12,marginVertical:20},
   completionIcon:{width:32,height:32,textAlign:"center",textAlignVertical:"center",backgroundColor:"#D9F0E2",color:"#26764B",borderRadius:16,fontWeight:"900",fontSize:20,overflow:"hidden"},
   completionText:{fontSize:15,fontWeight:"800",color:"#26764B"},
-  footer:{textAlign:"center",fontSize:10,letterSpacing:1.5,color:"#B3BAC5",marginTop:44}
+  footer:{textAlign:"center",fontSize:10,letterSpacing:1.5,color:"#B3BAC5",marginTop:44},\n  sampleNotice:{backgroundColor:"#FFF3D8",padding:12,borderRadius:12,marginBottom:12,alignItems:"center"},sampleNoticeText:{fontSize:11,fontWeight:"900",letterSpacing:1,color:"#8A5A12"},sampleCard:{flexDirection:"row",gap:13,padding:14,borderWidth:1,borderColor:"#ECEEF2",borderRadius:16,marginBottom:11,backgroundColor:"#FBFCFE"},sampleAvatar:{width:52,height:52,borderRadius:26,backgroundColor:"#FCECF2",alignItems:"center",justifyContent:"center"},sampleInitial:{fontSize:23,fontWeight:"800",color:"#A33D65"},sampleName:{fontSize:16,fontWeight:"800",color:"#172033"},sampleMeta:{fontSize:12,color:"#8791A1",marginTop:2},sampleBio:{fontSize:13,color:"#4E596B",lineHeight:19,marginTop:7},sampleTags:{fontSize:12,color:"#A33D65",fontWeight:"700",marginTop:6},sampleIntent:{fontSize:11,color:"#8791A1",marginTop:4}
 });
