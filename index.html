@@ -1,89 +1,112 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff"><meta name="description" content="WITH U — Meet, talk and connect.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171024">
+  <meta name="description" content="WITH U is a mobile app for adults to discover friendship, dating and meaningful connections. Learn how it works and get ready to install.">
+  <meta property="og:title" content="WITH U — Never Alone. Always Connected.">
+  <meta property="og:description" content="A mobile space for genuine friendship, dating and meaningful connections.">
+  <meta property="og:image" content="with-u-icon.jpg">
   <title>WITH U — Never Alone. Always Connected.</title>
-  <link rel="manifest" href="manifest.json?v=5"><link rel="icon" type="image/jpeg" href="with-u-icon.jpg?v=5"><link rel="apple-touch-icon" href="with-u-icon.jpg?v=5"><link rel="stylesheet" href="style.css?v=24"><link rel="stylesheet" href="mobile-app.css?v=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/jpeg" href="with-u-icon.jpg">
+  <link rel="apple-touch-icon" href="with-u-icon.jpg">
+  <link rel="stylesheet" href="website-info.css?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="splash-screen" id="splash-screen" aria-label="WITH U opening animation">
-    <div class="splash-logo-wrap">
-      <img class="splash-logo" src="with-u-icon.jpg?v=5" alt="WITH U — Never Alone. Always Connected.">
-      <span class="splash-figure-cover" aria-hidden="true"></span>
-      <span class="splash-figure splash-figure-left" aria-hidden="true"></span>
-      <span class="splash-figure splash-figure-right" aria-hidden="true"></span>
-    </div>
-    <p class="splash-tagline">NEVER ALONE. ALWAYS CONNECTED.</p>
-    <div class="splash-loader"><span></span></div>
-  </div>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="WITH U home">
-      <span class="brand-mark"><img src="with-u-icon.jpg?v=5" alt="WITH U official logo"></span>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="WITH U home">
+      <img src="with-u-icon.jpg" alt="WITH U logo">
       <span>WITH <b>U</b><small>NEVER ALONE. ALWAYS CONNECTED.</small></span>
     </a>
-    <div class="top-actions"><span class="online-dot">A new way to connect</span><button class="btn btn-ghost" data-action="login">Log in</button><button class="btn btn-primary" data-action="signup">Join WITH U <span>↗</span></button></div>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#about">About</a><a href="#how">How it works</a><a href="#safety">Safety</a><a href="#faq">FAQ</a>
+      <a class="nav-cta" href="#download">Get the app</a>
+    </nav>
   </header>
-  <main>
-    <section class="hero" id="home">
+
+  <main id="home">
+    <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="spark">✦</span> MEET · TALK · CONNECT</div>
-        <h1>Your people.<br><span>Your kind of connection.</span></h1>
-        <p class="hero-lead">Whether it’s friendship, a travel companion or something meaningful — your next connection starts here.</p>
-        <div class="hero-actions"><button class="btn btn-primary btn-large" data-action="signup">Create your account <span>↗</span></button><button class="btn btn-soft btn-large" data-action="explore">Explore WITH U <span>↓</span></button></div>
-        <div class="trust-line"><span>♡</span> A welcoming space for genuine connections <i>•</i> 18+ only</div>
+        <span class="eyebrow"><i></i> A MOBILE APP FOR REAL CONNECTIONS</span>
+        <h1>Meet people.<br><em>Feel connected.</em></h1>
+        <p>Friendship, dating or a travel companion — WITH U is being created to help adults discover people who share their interests and intentions.</p>
+        <div class="hero-actions"><a class="button primary" href="#download">Discover the app <span>↗</span></a><a class="button secondary" href="#how">How it works <span>↓</span></a></div>
+        <div class="hero-note"><span>18+</span> Designed for adults aged 18 and above</div>
       </div>
-      <div class="hero-art">
-        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="floating-note note-top"><span class="note-icon">✦</span><span><b>Real connections</b><small>Start with a hello</small></span></div>
-        <div class="match-visual">
-          <div class="portrait portrait-left"><div class="portrait-placeholder p-one">A</div><span class="photo-tag">YOU</span></div>
-          <div class="match-heart"><svg viewBox="0 0 64 64"><path d="M32 53S7 38 7 21C7 7 25 4 32 19 39 4 57 7 57 21 57 38 32 53 32 53Z" fill="currentColor"/><path d="M20 25c3-5 8-6 12-2" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg><span>WITH U</span></div>
-          <div class="portrait portrait-right"><div class="portrait-placeholder p-two">U</div><span class="photo-tag">YOUR PERSON</span></div>
-          <div class="match-caption"><span>✧</span> SOMETHING GOOD STARTS HERE <span>✧</span></div>
-        </div>
-        <div class="floating-note note-bottom"><span class="pulse-icon">♡</span><span><b>More than a match</b><small>Make it meaningful</small></span></div>
+      <div class="hero-art" aria-label="WITH U brand artwork">
+        <div class="glow"></div><div class="ring ring-one"></div><div class="ring ring-two"></div>
+        <div class="app-card"><img src="with-u-icon.jpg" alt="WITH U app icon"><strong>WITH U</strong><span>NEVER ALONE. ALWAYS CONNECTED.</span><div class="card-line"></div><small>Your next connection starts here.</small></div>
+        <div class="float-chip chip-top">♡ &nbsp; Meaningful connections</div><div class="float-chip chip-bottom">✦ &nbsp; Friendship · Dating · Travel</div>
       </div>
     </section>
-    <section class="intent-section" id="discover">
-      <div class="section-heading"><div class="eyebrow">CONNECTION, YOUR WAY</div><h2>One place. Many possibilities.</h2><p>Choose what you’re open to. Your intentions can change as you do.</p></div>
-      <div class="intent-grid">
-        <article class="intent-card"><span class="intent-icon">☀</span><h3>Friendship</h3><p>Meet kind people and build genuine friendships.</p></article>
-        <article class="intent-card"><span class="intent-icon">♡</span><h3>Dating</h3><p>Discover chemistry, from casual dates to serious love.</p></article>
-        <article class="intent-card"><span class="intent-icon">✈</span><h3>Travel buddies</h3><p>Find someone to share new places and adventures.</p></article>
-        <article class="intent-card"><span class="intent-icon">✧</span><h3>Shared interests</h3><p>Connect through language, activities and passions.</p></article>
+
+    <section class="intro section" id="about">
+      <div class="section-kicker">ABOUT WITH U</div><h2>One app. Different ways to connect.</h2>
+      <p class="section-lead">WITH U is a mobile-first social connection app. Choose what you are looking for and meet people with shared interests — at your own pace.</p>
+      <div class="feature-grid">
+        <article><span class="feature-icon">☀</span><h3>Friendship</h3><p>Meet new people and build genuine friendships across places and cultures.</p></article>
+        <article><span class="feature-icon">♡</span><h3>Dating</h3><p>Explore romantic connections with people who are open to the same intentions.</p></article>
+        <article><span class="feature-icon">✈</span><h3>Travel companions</h3><p>Find people who enjoy exploring new destinations and experiences.</p></article>
+        <article><span class="feature-icon">✧</span><h3>Shared interests</h3><p>Start conversations around hobbies, lifestyle, languages and passions.</p></article>
       </div>
     </section>
-    <section class="safety-strip"><div class="safety-symbol">⌑</div><div><b>Comfort and safety come first.</b><p>WITH U is designed for adults 18+. Verification, privacy controls, blocking and reporting are core parts of the product.</p></div><span class="safety-age">18+</span></section>
-    <footer><a class="brand footer-brand" href="#"><span class="brand-mark"><img src="with-u-icon.jpg?v=5" alt="WITH U official logo"></span><span>WITH <b>U</b><small>MEET · TALK · CONNECT</small></span></a><span>Made for meaningful connections.</span><span>© 2026 WITH U</span></footer>
+
+    <section class="how-section section" id="how">
+      <div class="section-kicker">GETTING STARTED</div><h2>Simple steps. Your own pace.</h2>
+      <p class="section-lead">The WITH U experience will happen inside the installed mobile app — not on this website.</p>
+      <div class="steps">
+        <article><b>01</b><div><h3>Install the app</h3><p>Download WITH U from the official app store when it launches.</p></div></article>
+        <article><b>02</b><div><h3>Create your account</h3><p>Register and verify your email address. WITH U is for adults aged 18+.</p></div></article>
+        <article><b>03</b><div><h3>Build your profile</h3><p>Add your details, interests, intentions and at least three profile photos.</p></div></article>
+        <article><b>04</b><div><h3>Discover and connect</h3><p>Explore eligible profiles and, when there is mutual interest, start getting to know each other.</p></div></article>
+      </div>
+    </section>
+
+    <section class="safety-section section" id="safety">
+      <div class="safety-mark">⌑</div><div class="safety-copy"><div class="section-kicker">SAFETY & PRIVACY</div><h2>Your comfort matters.</h2><p>WITH U is intended for adults aged 18 and above. Account verification, privacy controls, blocking and reporting are planned as essential parts of the in-app experience. Please use care when sharing personal information or arranging to meet someone.</p><p class="safety-note">Safety features and policies will be published in full before public launch.</p></div><span class="age-mark">18+</span>
+    </section>
+
+    <section class="download-section section" id="download">
+      <div class="section-kicker">COMING SOON</div><h2>Your WITH U journey starts on mobile.</h2>
+      <p class="section-lead">We are preparing the Android and iPhone apps. Official installation links will appear here after release and testing.</p>
+      <div class="store-status">
+        <div class="store-card"><span class="store-symbol">▶</span><div><b>Google Play</b><small>Android app · Coming soon</small></div><span class="coming">Coming soon</span></div>
+        <div class="store-card"><span class="store-symbol apple">●</span><div><b>App Store</b><small>iPhone app · Coming soon</small></div><span class="coming">Coming soon</span></div>
+      </div>
+      <p class="download-reminder">This website is for information only. Account creation, profiles, matching and messaging will be available only inside the official WITH U mobile app.</p>
+    </section>
+
+    <section class="faq-section section" id="faq">
+      <div class="section-kicker">GOOD TO KNOW</div><h2>Frequently asked questions</h2>
+      <details><summary>Can I use WITH U on this website?</summary><p>No. This website only explains the service. The social and dating features will be available in the installed mobile app.</p></details>
+      <details><summary>Who can join WITH U?</summary><p>WITH U is designed for adults aged 18 and above. Age eligibility will be checked during registration.</p></details>
+      <details><summary>Will WITH U be available on Android and iPhone?</summary><p>Yes. Android and iPhone apps are being prepared. Store links will be published here after release.</p></details>
+      <details><summary>What kind of connections can I look for?</summary><p>WITH U is being designed for friendship, dating, travel companionship and connections through shared interests.</p></details>
+      <details><summary>When can I download it?</summary><p>The apps are not publicly released yet. Please check this page for official launch links.</p></details>
+    </section>
   </main>
-  <dialog id="signup-dialog" class="app-dialog"><form id="signup-form">
-    <button class="dialog-close" type="button" data-close="signup-dialog" aria-label="Close">×</button>
-    <div class="eyebrow">YOUR STORY STARTS HERE</div><h2>Create your WITH U account</h2><p class="dialog-intro">Create your personal account. WITH U is for adults aged 18 and above.</p>
-    <label>Full name<input name="name" autocomplete="name" placeholder="Your full name" required maxlength="80"></label>
-    <div class="field-row"><label>Date of birth<input name="dob" type="date" required></label><label>Gender<select name="gender" required><option value="">Select</option><option>Woman</option><option>Man</option><option>Non-binary</option><option>Prefer not to say</option></select></label></div>
-    <label>Country<input name="country" autocomplete="country-name" placeholder="Country" required maxlength="80"></label>
-    <label>City<input name="city" autocomplete="address-level2" placeholder="Your city" required maxlength="80"></label>
-    <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-    <label>Password<input name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required></label>
-    <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" minlength="8" required></label>
-    <p class="auth-status" id="signup-status" role="status" aria-live="polite"></p>
-    <button class="btn btn-primary btn-large full" type="submit">Create account <span>↗</span></button>
-    <p class="dialog-switch">Already have an account? <button type="button" data-open="login-dialog">Log in</button></p>
-  </form></dialog>
-  <dialog id="login-dialog" class="app-dialog"><form id="login-form">
-    <button class="dialog-close" type="button" data-close="login-dialog" aria-label="Close">×</button>
-    <div class="eyebrow">WELCOME BACK</div><h2>Log in to WITH U</h2><p class="dialog-intro">Sign in with the email and password you registered with.</p>
-    <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-    <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
-    <button type="button" class="forgot-password" id="forgot-password">Forgot password?</button>
-    <p class="auth-status" id="login-status" role="status" aria-live="polite"></p>
-    <button class="btn btn-primary btn-large full" type="submit">Log in <span>↗</span></button>
-    <p class="dialog-switch">New to WITH U? <button type="button" data-open="signup-dialog">Create an account</button></p>
-  </form></dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=24"></script><script src="mobile-app.js?v=1" defer></script>
-</body></html>
+
+  <footer class="site-footer">
+    <a class="brand" href="#home"><img src="with-u-icon.jpg" alt=""><span>WITH <b>U</b><small>NEVER ALONE. ALWAYS CONNECTED.</small></span></a>
+    <span>© 2026 WITH U. All rights reserved.</span>
+    <span class="footer-note">A mobile app for meaningful connections · 18+</span>
+  </footer>
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('.site-nav');
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  </script>
+</body>
+</html>
