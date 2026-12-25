@@ -6,11 +6,11 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import {
-  createUserWithEmailAndPassword, onAuthStateChanged, reload,
-  sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile,
-  User
+  createUserWithEmailAndPassword, onAuthStateChanged, reload, deleteUser,
+  EmailAuthProvider, reauthenticateWithCredential, sendEmailVerification,
+  signInWithEmailAndPassword, signOut, updateProfile, User
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db } from "./src/firebase";
 
 const SUPABASE_URL = "https://hbmpbmywwapozrmwsvle.supabase.co";
@@ -75,6 +75,9 @@ export default function App() {
   const [reportingId,setReportingId] = useState("");
   const [reportReason,setReportReason] = useState("");
   const [memberBusy,setMemberBusy] = useState(false);
+  const [showPhotoSettings,setShowPhotoSettings] = useState(false);
+  const [deletePassword,setDeletePassword] = useState("");
+  const [showDeleteConfirm,setShowDeleteConfirm] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, async current => {
     setUser(current);
@@ -220,6 +223,80 @@ export default function App() {
     finally { setPhotoBusy(false); }
   }
 
+
+  function photoStoragePath(publicUrl:string) {
+    const parsed = new URL(publicUrl);
+    const prefix = "/storage/v1/object/public/profile-photos/";
+    if (parsed.hostname !== "hbmpbmywwapozrmwsvle.supabase.co" || !parsed.pathname.includes(prefix)) {
+      throw new Error("This photo does not belong to your WITH U storage.");
+    }
+    const path = decodeURIComponent(parsed.pathname.slice(parsed.pathname.indexOf(prefix)+prefix.length));
+    if (!user || !path.startsWith(user.uid + "/") || path.includes("..")) {
+      throw new Error("You can only remove your own photos.");
+    }
+    return path;
+  }
+
+  async function deletePhoto(publicUrl:string) {
+    if (!user) return;
+    if (profile.photoUrls.length <= 3) {
+      Alert.alert("Keep at least 3 photos","WITH U requires at least 3 photos for a complete profile. Add another photo before removing this one.");
+      return;
+    }
+    Alert.alert("Delete this photo?","This photo will be permanently removed from your profile.",[
+      {text:"Cancel",style:"cancel"},
+      {text:"Delete",style:"destructive",onPress:async()=>{
+        setPhotoBusy(true);
+        try {
+          const path = photoStoragePath(publicUrl);
+          const token = await user.getIdToken(true);
+          const response = await fetch(SUPABASE_URL+"/functions/v1/upload-profile-photo",{
+            method:"POST",
+            headers:{Authorization:"Bearer "+token,apikey:SUPABASE_PUBLIC_KEY,"Content-Type":"application/json"},
+            body:JSON.stringify({action:"delete",path})
+          });
+          const result = await response.json();
+          if (!response.ok || !result.deleted) throw new Error(result.error || "Could not delete photo.");
+          if (discoverPublished) {
+            await callApi("discover-profiles",{action:"unpublish"});
+            setDiscoverPublished(false);
+          }
+          const photoUrls = profile.photoUrls.filter(url=>url!==publicUrl);
+          const mainPhotoUrl = photoUrls.includes(profile.mainPhotoUrl) ? profile.mainPhotoUrl : photoUrls[0] || "";
+          const stillComplete = photoUrls.length >= 3;
+          const next = {...profile,photoUrls,mainPhotoUrl,profileComplete:stillComplete,discoverable:false,onboardingStep:stillComplete?profile.onboardingStep:7};
+          await setDoc(doc(db,"users",user.uid),{photoUrls,mainPhotoUrl,profileComplete:stillComplete,discoverable:false,onboardingStep:next.onboardingStep,profileUpdatedAt:serverTimestamp()},{merge:true});
+          setProfile(next);
+          if (!stillComplete) setStep(7);
+          Alert.alert("Photo deleted",stillComplete?"Your profile is now hidden from Discover. You can review it and publish again.":"Add another photo to complete your profile again.");
+        } catch(error:any) { Alert.alert("Could not delete photo",error.message || "Please try again."); }
+        finally { setPhotoBusy(false); }
+      }}
+    ]);
+  }
+
+  async function permanentlyDeleteAccount() {
+    if (!user || !user.email) return;
+    if (!deletePassword) { Alert.alert("Password required","Enter your current password to confirm account deletion."); return; }
+    setMemberBusy(true);
+    try {
+      const credential = EmailAuthProvider.credential(user.email,deletePassword);
+      await reauthenticateWithCredential(user,credential);
+      await callApi("delete-account",{action:"delete"});
+      await deleteDoc(doc(db,"users",user.uid));
+      await deleteUser(user);
+      setDeletePassword("");
+      setShowDeleteConfirm(false);
+      Alert.alert("Account deleted","Your WITH U account and associated profile data have been deleted.");
+    } catch(error:any) {
+      const msg = error?.code==="auth/wrong-password" || error?.code==="auth/invalid-credential"
+        ? "The password is incorrect. Please try again."
+        : error?.code==="auth/requires-recent-login"
+        ? "Please log out, log in again, then retry account deletion."
+        : error?.message || "Account deletion failed. Please try again.";
+      Alert.alert("Could not delete account",msg);
+    } finally { setMemberBusy(false); }
+  }
 
   async function callApi(functionName:string,payload:any) {
     if (!user) throw new Error("Please log in again.");
@@ -403,6 +480,23 @@ export default function App() {
                   <SecondaryButton title="Hide my profile from Discover" onPress={unpublishProfile} disabled={memberBusy}/>
                 </> : <PrimaryButton title={memberBusy?"Publishing…":"Start discovering"} onPress={publishProfile} disabled={memberBusy}/>}
                 <SecondaryButton title="Edit my profile" onPress={startEditingProfile} disabled={memberBusy}/>
+                <SecondaryButton title={showPhotoSettings?"Close photo settings":"Manage my photos"} onPress={()=>setShowPhotoSettings(v=>!v)} disabled={memberBusy}/>
+                {showPhotoSettings ? <>
+                  <Text style={styles.helper}>Your photos are private until you turn on Discover. Removing a photo hides your profile so you can review it before publishing again.</Text>
+                  <View style={styles.photoGrid}>{profile.photoUrls.map((url,index)=><View key={url+index} style={styles.photoManageItem}>
+                    <Image source={{uri:url}} style={styles.photoThumb}/>
+                    <TouchableOpacity onPress={()=>deletePhoto(url)} disabled={photoBusy} style={styles.photoRemove}><Text style={styles.photoRemoveText}>Remove</Text></TouchableOpacity>
+                  </View>)}</View>
+                  <SecondaryButton title={photoBusy?"Working…":"Add more photos"} onPress={uploadPhotos} disabled={photoBusy || profile.photoUrls.length>=6}/>
+                </>:null}
+                <SecondaryButton title="Safety & privacy" onPress={()=>Alert.alert("Your privacy controls","Your profile is private until you choose Start discovering. You can hide it at any time. Blocked members cannot view your profile or contact you.")}/>
+                <SecondaryButton title="Delete my account" onPress={()=>setShowDeleteConfirm(v=>!v)} disabled={memberBusy}/>
+                {showDeleteConfirm ? <>
+                  <Text style={styles.helper}>This permanently deletes your WITH U profile, photos, matches, messages, likes, blocks and reports. This cannot be undone. Enter your current password to confirm.</Text>
+                  <TextInput value={deletePassword} onChangeText={setDeletePassword} placeholder="Current password" secureTextEntry style={styles.input}/>
+                  <PrimaryButton title={memberBusy?"Deleting…":"Permanently delete account"} onPress={permanentlyDeleteAccount} disabled={memberBusy || !deletePassword}/>
+                  <SecondaryButton title="Cancel" onPress={()=>{setShowDeleteConfirm(false);setDeletePassword("");}} disabled={memberBusy}/>
+                </>:null}
               </> : memberTab==="discover" ? <>
                 <Text style={styles.kicker}>MEET PEOPLE · YOUR CHOICE</Text>
                 <Text style={styles.title}>Discover</Text>
@@ -558,6 +652,7 @@ const styles = StyleSheet.create({
   choiceSelected:{backgroundColor:"#FCECF2",borderColor:"#D77B9C"},
   choiceText:{color:"#4E596B",fontSize:13,fontWeight:"600"},choiceTextSelected:{color:"#A33D65",fontWeight:"800"},
   photoGrid:{flexDirection:"row",flexWrap:"wrap",gap:10,marginVertical:14},
+  photoManageItem:{width:"30%",alignItems:"center"},photoRemove:{paddingVertical:7,paddingHorizontal:8,marginTop:4,backgroundColor:"#FFF0F3",borderRadius:8},photoRemoveText:{fontSize:11,fontWeight:"800",color:"#A33D65"},
   photoThumb:{width:"30%",aspectRatio:0.78,borderRadius:13,backgroundColor:"#F1F2F5"},
   navRow:{flexDirection:"row",gap:12,alignItems:"center",marginTop:12},
   completion:{backgroundColor:"#F0F8F4",borderRadius:16,padding:18,flexDirection:"row",alignItems:"center",gap:12,marginVertical:20},
