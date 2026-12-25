@@ -240,7 +240,7 @@ export default function App() {
                 <PrimaryButton title="Create account" onPress={()=>setMode("signup")}/>
                 <SecondaryButton title="Log in" onPress={()=>setMode("login")}/>
               </>}
-              <Text style={styles.ageNote}>A welcoming space for adults aged 18+</Text>
+              <Text style={styles.ageNote}>A welcoming space for adults aged 18+</Text>\n              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           ) : !verified ? (
             <View style={styles.content}>
@@ -249,7 +249,7 @@ export default function App() {
               <Text style={styles.body}>We sent a verification link to {user.email}. Open that email, tap the link, then return to WITH U.</Text>
               <PrimaryButton title="I've verified my email" onPress={checkVerification} disabled={busy}/>
               <SecondaryButton title="Resend verification email" onPress={resendVerification} disabled={busy}/>
-              <TouchableOpacity onPress={()=>signOut(auth)} style={styles.switch}><Text style={styles.switchText}>Use another account</Text></TouchableOpacity>
+              <TouchableOpacity onPress={()=>signOut(auth)} style={styles.switch}><Text style={styles.switchText}>Use another account</Text></TouchableOpacity>\n              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           ) : profile.profileComplete ? (
             <View style={styles.content}>
@@ -257,7 +257,7 @@ export default function App() {
               <Text style={styles.title}>You're all set, {profile.name}!</Text>
               <Text style={styles.body}>Your profile is complete. Discover, matching and messaging will be enabled as the next app modules are connected.</Text>
               <View style={styles.completion}><Text style={styles.completionIcon}>✓</Text><Text style={styles.completionText}>Profile complete</Text></View>
-              <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>
+              <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>\n              {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           ) : (
             <View style={styles.content}>
