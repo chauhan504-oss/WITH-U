@@ -154,7 +154,7 @@ document.getElementById("login-form").addEventListener("submit", async event => 
     }
     loginDialog.close();
     form.reset();
-    await showMemberHome(credential.user);
+    // onAuthStateChanged renders the signed-in space once; avoid a duplicate member screen.
   } catch (error) {
     setStatus("login-status", friendlyAuthError(error));
   } finally {
