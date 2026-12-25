@@ -248,6 +248,11 @@ export default function App() {
       {text:"Delete",style:"destructive",onPress:async()=>{
         setPhotoBusy(true);
         try {
+          // Hide the profile before removing a photo so Discover never serves a broken image.
+          if (discoverPublished) {
+            await callApi("discover-profiles",{action:"unpublish"});
+            setDiscoverPublished(false);
+          }
           const path = photoStoragePath(publicUrl);
           const token = await user.getIdToken(true);
           const response = await fetch(SUPABASE_URL+"/functions/v1/upload-profile-photo",{
@@ -257,10 +262,6 @@ export default function App() {
           });
           const result = await response.json();
           if (!response.ok || !result.deleted) throw new Error(result.error || "Could not delete photo.");
-          if (discoverPublished) {
-            await callApi("discover-profiles",{action:"unpublish"});
-            setDiscoverPublished(false);
-          }
           const photoUrls = profile.photoUrls.filter(url=>url!==publicUrl);
           const mainPhotoUrl = photoUrls.includes(profile.mainPhotoUrl) ? profile.mainPhotoUrl : photoUrls[0] || "";
           const stillComplete = photoUrls.length >= 3;
