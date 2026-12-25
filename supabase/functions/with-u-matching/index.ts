@@ -105,6 +105,14 @@ Deno.serve(async (req) => {
       const { error } = await db.from("user_blocks").upsert({ blocker_id: uid, blocked_id: target }, { onConflict: "blocker_id,blocked_id" });
       if (error) throw error;
       const [a,b] = [uid,target].sort();
+      const { data: pairMatches, error: matchReadError } = await db.from("matches")
+        .select("id").eq("user_one",a).eq("user_two",b);
+      if (matchReadError) throw matchReadError;
+      const matchIds = (pairMatches || []).map((row: {id:string}) => row.id);
+      if (matchIds.length) {
+        const { error: messageDeleteError } = await db.from("match_messages").delete().in("match_id",matchIds);
+        if (messageDeleteError) throw messageDeleteError;
+      }
       const { error: matchDeleteError } = await db.from("matches").delete().eq("user_one",a).eq("user_two",b);
       if (matchDeleteError) throw matchDeleteError;
       const pairFilter = "and(from_user_id.eq." + uid + ",to_user_id.eq." + target + "),and(from_user_id.eq." + target + ",to_user_id.eq." + uid + ")";
