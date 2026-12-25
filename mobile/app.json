@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "icon": "./assets/icon.jpg",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.withu.app"
@@ -13,10 +14,12 @@
     "android": {
       "package": "com.withu.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.jpg",
         "backgroundColor": "#FFFFFF"
       }
     },
     "splash": {
+      "image": "./assets/icon.jpg",
       "backgroundColor": "#FFFFFF",
       "resizeMode": "contain"
     },
