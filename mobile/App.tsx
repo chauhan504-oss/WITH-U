@@ -94,10 +94,6 @@ export default function App() {
     try {
       const credential = await createUserWithEmailAndPassword(auth,email.trim().toLowerCase(),password);
       await sendEmailVerification(credential.user);
-      await setDoc(doc(db,"users",credential.user.uid),{
-        uid:credential.user.uid,email:credential.user.email,profileComplete:false,
-        discoverable:false,onboardingStep:0,createdAt:serverTimestamp()
-      },{merge:true});
       setMessage("Account created. Check your email and tap the verification link. Then return here.");
     } catch(error) { setMessage(errorMessage(error)); }
     finally { setBusy(false); }
