@@ -65,6 +65,16 @@ export default function App() {
   const [step,setStep] = useState(0);
   const [photoBusy,setPhotoBusy] = useState(false);
   const [showSamples,setShowSamples] = useState(false);
+  const [memberTab,setMemberTab] = useState<"home"|"discover"|"matches"|"chat">("home");
+  const [discoverProfiles,setDiscoverProfiles] = useState<any[]>([]);
+  const [matches,setMatches] = useState<any[]>([]);
+  const [selectedMatch,setSelectedMatch] = useState<any|null>(null);
+  const [messages,setMessages] = useState<any[]>([]);
+  const [draftMessage,setDraftMessage] = useState("");
+  const [discoverPublished,setDiscoverPublished] = useState(false);
+  const [reportingId,setReportingId] = useState("");
+  const [reportReason,setReportReason] = useState("");
+  const [memberBusy,setMemberBusy] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, async current => {
     setUser(current);
@@ -210,6 +220,108 @@ export default function App() {
     finally { setPhotoBusy(false); }
   }
 
+
+  async function callApi(functionName:string,payload:any) {
+    if (!user) throw new Error("Please log in again.");
+    const token = await user.getIdToken(true);
+    const response = await fetch(SUPABASE_URL+"/functions/v1/"+functionName,{
+      method:"POST",
+      headers:{Authorization:"Bearer "+token,apikey:SUPABASE_PUBLIC_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not complete this action.");
+    return result;
+  }
+
+  async function loadDiscover() {
+    const result = await callApi("discover-profiles",{action:"list"});
+    setDiscoverProfiles(Array.isArray(result.profiles)?result.profiles:[]);
+    setDiscoverPublished(!!result.published);
+  }
+  async function loadMatches() {
+    const result = await callApi("with-u-matching",{action:"matches"});
+    setMatches(Array.isArray(result.matches)?result.matches:[]);
+  }
+  async function publishProfile() {
+    setMemberBusy(true);
+    try {
+      await callApi("discover-profiles",{action:"publish",profile});
+      setDiscoverPublished(true);
+      setMemberTab("discover");
+      await loadDiscover();
+    } catch(error:any) { Alert.alert("Could not publish profile",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+  async function unpublishProfile() {
+    setMemberBusy(true);
+    try {
+      await callApi("discover-profiles",{action:"unpublish"});
+      setDiscoverPublished(false);
+      setMemberTab("home");
+      setDiscoverProfiles([]);
+    } catch(error:any) { Alert.alert("Could not hide profile",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+  async function decideProfile(action:"like"|"pass",targetId:string) {
+    setMemberBusy(true);
+    try {
+      const result = await callApi("with-u-matching",{action,target_id:targetId});
+      if (result.matched) Alert.alert("It's a match!","You both liked each other. You can now start a conversation.");
+      await Promise.all([loadDiscover(),loadMatches()]);
+    } catch(error:any) { Alert.alert("Action failed",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+  async function openChat(match:any) {
+    setSelectedMatch(match);
+    setMemberTab("chat");
+    setMemberBusy(true);
+    try {
+      const result = await callApi("with-u-matching",{action:"messages",match_id:match.id});
+      setMessages(Array.isArray(result.messages)?result.messages:[]);
+    } catch(error:any) { Alert.alert("Could not open chat",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+  async function sendChatMessage() {
+    const message = draftMessage.trim();
+    if (!message || !selectedMatch) return;
+    setMemberBusy(true);
+    try {
+      const result = await callApi("with-u-matching",{action:"send_message",match_id:selectedMatch.id,message});
+      setMessages(old=>[...old,result.message]);
+      setDraftMessage("");
+    } catch(error:any) { Alert.alert("Message not sent",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+  function confirmBlock(targetId:string) {
+    Alert.alert("Block this member?","They will disappear from Discover and your active match will be removed.",[
+      {text:"Cancel",style:"cancel"},
+      {text:"Block",style:"destructive",onPress:async()=>{
+        setMemberBusy(true);
+        try { await callApi("with-u-matching",{action:"block",target_id:targetId}); await Promise.all([loadDiscover(),loadMatches()]); }
+        catch(error:any) { Alert.alert("Could not block member",error.message || "Please try again."); }
+        finally { setMemberBusy(false); }
+      }}
+    ]);
+  }
+  async function submitReport(targetId:string) {
+    if (reportReason.trim().length<3) { Alert.alert("Add a reason","Please write at least a few words."); return; }
+    setMemberBusy(true);
+    try {
+      await callApi("with-u-matching",{action:"report",target_id:targetId,reason:reportReason.trim()});
+      setReportingId(""); setReportReason("");
+      Alert.alert("Report submitted","Thank you. Our safety team can review this report.");
+    } catch(error:any) { Alert.alert("Could not submit report",error.message || "Please try again."); }
+    finally { setMemberBusy(false); }
+  }
+
+  useEffect(()=>{
+    if (user && verified && profile.profileComplete) {
+      loadDiscover().catch(()=>{});
+      loadMatches().catch(()=>{});
+    }
+  },[user?.uid,verified,profile.profileComplete]);
+
   if (loading) return <SafeAreaView style={styles.center}><ActivityIndicator size="large" color="#C84D79"/><Text style={styles.muted}>Opening WITH U…</Text></SafeAreaView>;
 
   return (
@@ -255,11 +367,62 @@ export default function App() {
             </View>
           ) : profile.profileComplete ? (
             <View style={styles.content}>
-              <Text style={styles.kicker}>YOUR WITH U SPACE</Text>
-              <Text style={styles.title}>You're all set, {profile.name}!</Text>
-              <Text style={styles.body}>Your profile is complete. Discover, matching and messaging will be enabled as the next app modules are connected.</Text>
-              <View style={styles.completion}><Text style={styles.completionIcon}>✓</Text><Text style={styles.completionText}>Profile complete</Text></View>
-              <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>
+              {memberTab==="home" ? <>
+                <Text style={styles.kicker}>YOUR WITH U SPACE</Text>
+                <Text style={styles.title}>You're all set, {profile.name}!</Text>
+                <Text style={styles.body}>Your profile is complete. You choose when to appear to other members. Your profile stays private until you turn on Discover.</Text>
+                <View style={styles.completion}><Text style={styles.completionIcon}>✓</Text><Text style={styles.completionText}>Profile complete</Text></View>
+                {discoverPublished ? <>
+                  <PrimaryButton title="Open Discover" onPress={()=>setMemberTab("discover")}/>
+                  <SecondaryButton title="Your Matches" onPress={async()=>{setMemberTab("matches");await loadMatches();}}/>
+                  <SecondaryButton title="Hide my profile from Discover" onPress={unpublishProfile} disabled={memberBusy}/>
+                </> : <PrimaryButton title={memberBusy?"Publishing…":"Start discovering"} onPress={publishProfile} disabled={memberBusy}/>}
+                <SecondaryButton title="Edit my profile" onPress={()=>{setStep(0);patch("profileComplete",false);}}/>
+              </> : memberTab==="discover" ? <>
+                <Text style={styles.kicker}>MEET PEOPLE · YOUR CHOICE</Text>
+                <Text style={styles.title}>Discover</Text>
+                <SecondaryButton title="Back to my space" onPress={()=>setMemberTab("home")}/>
+                {!discoverPublished ? <Text style={styles.helper}>Turn on Discover from your home screen to view members.</Text> : discoverProfiles.length===0 ? <Text style={styles.body}>No new profiles right now. Check again later.</Text> : discoverProfiles.map(p=><View key={p.user_id} style={styles.memberCard}>
+                  {p.main_photo_url ? <Image source={{uri:p.main_photo_url}} style={styles.memberPhoto}/> : <View style={styles.memberPhotoFallback}><Text style={styles.memberPhotoLetter}>U</Text></View>}
+                  <Text style={styles.memberName}>{p.display_name}, {p.age}</Text>
+                  <Text style={styles.memberMeta}>{p.city}, {p.country}</Text>
+                  <Text style={styles.memberBio}>{p.bio}</Text>
+                  <Text style={styles.memberTags}>{(p.interests||[]).join(" · ")}</Text>
+                  <Text style={styles.memberMeta}>{(p.intentions||[]).join(" / ")}</Text>
+                  <View style={styles.navRow}>
+                    <View style={{flex:1}}><SecondaryButton title="Pass" onPress={()=>decideProfile("pass",p.user_id)} disabled={memberBusy}/></View>
+                    <View style={{flex:1}}><PrimaryButton title="Like ♥" onPress={()=>decideProfile("like",p.user_id)} disabled={memberBusy}/></View>
+                  </View>
+                  <View style={styles.navRow}>
+                    <View style={{flex:1}}><SecondaryButton title="Block" onPress={()=>confirmBlock(p.user_id)} disabled={memberBusy}/></View>
+                    <View style={{flex:1}}><SecondaryButton title={reportingId===p.user_id?"Cancel report":"Report"} onPress={()=>{setReportingId(reportingId===p.user_id?"":p.user_id);setReportReason("");}} disabled={memberBusy}/></View>
+                  </View>
+                  {reportingId===p.user_id ? <>
+                    <TextInput value={reportReason} onChangeText={setReportReason} placeholder="Why are you reporting this profile?" style={styles.input} multiline maxLength={1000}/>
+                    <PrimaryButton title="Submit report" onPress={()=>submitReport(p.user_id)} disabled={memberBusy}/>
+                  </>:null}
+                </View>)}
+              </> : memberTab==="matches" ? <>
+                <Text style={styles.kicker}>MUTUAL CONNECTIONS</Text>
+                <Text style={styles.title}>Your Matches</Text>
+                <SecondaryButton title="Back to my space" onPress={()=>setMemberTab("home")}/>
+                {matches.length===0 ? <Text style={styles.body}>No mutual matches yet. Keep discovering and liking people you connect with.</Text> : matches.map(m=><TouchableOpacity key={m.id} style={styles.matchCard} onPress={()=>openChat(m)}>
+                  {m.profile?.main_photo_url ? <Image source={{uri:m.profile.main_photo_url}} style={styles.matchPhoto}/> : <View style={styles.matchPhotoFallback}><Text style={styles.memberPhotoLetter}>U</Text></View>}
+                  <View style={{flex:1}}><Text style={styles.memberName}>{m.profile?.display_name || "WITH U member"}</Text><Text style={styles.memberMeta}>{m.profile?.city || ""}{m.profile?.country ? ", "+m.profile.country : ""}</Text><Text style={styles.memberTags}>Open conversation →</Text></View>
+                </TouchableOpacity>)}
+              </> : <>
+                <Text style={styles.kicker}>YOUR PRIVATE CONVERSATION</Text>
+                <Text style={styles.title}>{selectedMatch?.profile?.display_name || "Chat"}</Text>
+                <SecondaryButton title="Back to Matches" onPress={()=>setMemberTab("matches")}/>
+                <View style={styles.chatBox}>
+                  <ScrollView style={{maxHeight:360}} contentContainerStyle={{gap:8}}>
+                    {messages.map(m=><View key={String(m.id)} style={[styles.chatBubble,m.sender_id===user?.uid?styles.chatMine:styles.chatTheirs]}><Text style={styles.chatText}>{m.body}</Text></View>)}
+                    {messages.length===0 ? <Text style={styles.helper}>Say hello and start your conversation.</Text>:null}
+                  </ScrollView>
+                </View>
+                <TextInput value={draftMessage} onChangeText={setDraftMessage} placeholder="Write a message…" style={styles.input} maxLength={2000}/>
+                <PrimaryButton title={memberBusy?"Sending…":"Send message"} onPress={sendChatMessage} disabled={memberBusy || !draftMessage.trim()}/>
+              </>}
               {!!message && <Text style={styles.message}>{message}</Text>}
             </View>
           ) : (
@@ -375,5 +538,21 @@ const styles = StyleSheet.create({
   completionIcon:{width:32,height:32,textAlign:"center",textAlignVertical:"center",backgroundColor:"#D9F0E2",color:"#26764B",borderRadius:16,fontWeight:"900",fontSize:20,overflow:"hidden"},
   completionText:{fontSize:15,fontWeight:"800",color:"#26764B"},
   footer:{textAlign:"center",fontSize:10,letterSpacing:1.5,color:"#B3BAC5",marginTop:44},
+  memberCard:{borderWidth:1,borderColor:"#ECEEF2",borderRadius:20,padding:15,marginTop:14,backgroundColor:"#FBFCFE"},
+  memberPhoto:{width:"100%",height:300,borderRadius:15,backgroundColor:"#F1F2F5",marginBottom:12},
+  memberPhotoFallback:{width:"100%",height:170,borderRadius:15,backgroundColor:"#FCECF2",alignItems:"center",justifyContent:"center",marginBottom:12},
+  memberPhotoLetter:{fontSize:36,fontWeight:"900",color:"#A33D65"},
+  memberName:{fontSize:20,fontWeight:"800",color:"#172033",marginTop:5},
+  memberMeta:{fontSize:12,color:"#8791A1",marginTop:4},
+  memberBio:{fontSize:14,lineHeight:21,color:"#4E596B",marginTop:10},
+  memberTags:{fontSize:12,color:"#A33D65",fontWeight:"700",marginTop:8},
+  matchCard:{flexDirection:"row",alignItems:"center",gap:13,borderWidth:1,borderColor:"#ECEEF2",borderRadius:16,padding:12,marginTop:10,backgroundColor:"#FBFCFE"},
+  matchPhoto:{width:66,height:66,borderRadius:14,backgroundColor:"#F1F2F5"},
+  matchPhotoFallback:{width:66,height:66,borderRadius:14,backgroundColor:"#FCECF2",alignItems:"center",justifyContent:"center"},
+  chatBox:{borderWidth:1,borderColor:"#ECEEF2",borderRadius:16,padding:12,marginTop:14,marginBottom:12,backgroundColor:"#FBFCFE"},
+  chatBubble:{maxWidth:"84%",padding:11,borderRadius:14},
+  chatMine:{alignSelf:"flex-end",backgroundColor:"#FCECF2"},
+  chatTheirs:{alignSelf:"flex-start",backgroundColor:"#EEF1F6"},
+  chatText:{fontSize:14,lineHeight:20,color:"#263247"},
   sampleNotice:{backgroundColor:"#FFF3D8",padding:12,borderRadius:12,marginBottom:12,alignItems:"center"},sampleNoticeText:{fontSize:11,fontWeight:"900",letterSpacing:1,color:"#8A5A12"},sampleCard:{flexDirection:"row",gap:13,padding:14,borderWidth:1,borderColor:"#ECEEF2",borderRadius:16,marginBottom:11,backgroundColor:"#FBFCFE"},sampleAvatar:{width:52,height:52,borderRadius:26,backgroundColor:"#FCECF2",alignItems:"center",justifyContent:"center"},sampleInitial:{fontSize:23,fontWeight:"800",color:"#A33D65"},sampleName:{fontSize:16,fontWeight:"800",color:"#172033"},sampleMeta:{fontSize:12,color:"#8791A1",marginTop:2},sampleBio:{fontSize:13,color:"#4E596B",lineHeight:19,marginTop:7},sampleTags:{fontSize:12,color:"#A33D65",fontWeight:"700",marginTop:6},sampleIntent:{fontSize:11,color:"#8791A1",marginTop:4}
 });
