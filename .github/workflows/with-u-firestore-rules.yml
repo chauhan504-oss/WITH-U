@@ -1,0 +1,29 @@
+name: WITH U Firestore rules tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firestore.rules"
+      - "firebase.json"
+      - "tests/firestore.rules.test.cjs"
+      - ".github/workflows/with-u-firestore-rules.yml"
+  pull_request:
+    paths:
+      - "firestore.rules"
+      - "firebase.json"
+      - "tests/firestore.rules.test.cjs"
+      - ".github/workflows/with-u-firestore-rules.yml"
+
+jobs:
+  firestore-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test tools
+        run: npm install --no-save firebase @firebase/rules-unit-testing firebase-tools
+      - name: Run Firestore emulator tests
+        run: npx firebase emulators:exec --only firestore --project demo-with-u-rules "node tests/firestore.rules.test.cjs"
