@@ -39,7 +39,8 @@ Do not distribute a public APK or submit the app to either store until these che
 - [ ] Test photo upload limits, invalid file types, and photo ownership checks.
 - [ ] Delete one of a member's photos; confirm it disappears from Storage and Firestore and the profile is unpublished for review.
 - [ ] Confirm the app prevents deleting below the required three-photo minimum.
-- [ ] Using a disposable test account only, reauthenticate and delete the account; confirm its Firebase profile, Discover entry, likes, passes, matches, messages, blocks, reports, and Storage photos are removed.
+- [ ] Using a disposable test account only, reauthenticate and delete the account within five minutes; confirm the backend rejects a stale-auth token and accepts a recent reauthentication.
+- [ ] Confirm account deletion removes its Discover entry, likes, passes, matches, messages, blocks, reports, and every Storage photo (including when the account has more than 1,000 photos).
 - [ ] Confirm a wrong password or expired session does not start account deletion.
 - [ ] Confirm account deletion does not affect the other member's unrelated profile or conversations.
 
